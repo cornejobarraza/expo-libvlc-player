@@ -14,11 +14,12 @@ import expo.modules.libvlcplayer.records.AudioTrack
 import expo.modules.libvlcplayer.records.Dialog
 import expo.modules.libvlcplayer.records.Media
 import expo.modules.libvlcplayer.records.MediaInfo
-import expo.modules.libvlcplayer.records.MediaTrack
 import expo.modules.libvlcplayer.records.MediaTracks
 import expo.modules.libvlcplayer.records.Metadata
 import expo.modules.libvlcplayer.records.Slave
+import expo.modules.libvlcplayer.records.SubtitleTrack
 import expo.modules.libvlcplayer.records.Video
+import expo.modules.libvlcplayer.records.VideoTrack
 import expo.modules.libvlcplayer.utils.SurfaceTextureKeeper
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -184,13 +185,13 @@ class MediaPlayer(
   fun addPlayerSlaves(slaves: List<Slave>) {
     mediaPlayer?.let { player ->
       slaves.forEach { slave ->
-        val source = slave.source
         val type =
           if (slave.type == "subtitle") {
             IMedia.Slave.Type.Subtitle
           } else {
             IMedia.Slave.Type.Audio
           }
+        val source = slave.source
         val selected = slave.selected ?: false
 
         try {
@@ -605,9 +606,6 @@ class MediaPlayer(
   fun getMediaTracks(): MediaTracks {
     val player = mediaPlayer ?: return MediaTracks()
 
-    val disableAudioTrack = AudioTrack(id = -1, name = "Disable")
-    val disableTrack = MediaTrack(id = -1, name = "Disable")
-
     val audios =
       player
         .getTracks(
@@ -615,31 +613,72 @@ class MediaPlayer(
         )?.mapIndexed { index, track ->
           val audio = track as? IMedia.AudioTrack
           val channels = audio?.channels ?: 0
+          val language = track.language ?: MediaPlayerConstants.UNDETERMINED_LANGUAGE
 
           AudioTrack(
             id = index,
             name = track.name,
             channels = channels,
+            language = language,
+            selected = track.selected,
           )
-        }
+        } ?: emptyList()
     val videos =
-      player.getTracks(IMedia.Track.Type.Video)?.mapIndexed {
-        index,
-        track,
-        ->
-        MediaTrack(id = index, name = track.name)
-      }
-    val subtitles =
-      player.getTracks(IMedia.Track.Type.Text)?.mapIndexed {
-        index,
-        track,
-        ->
-        MediaTrack(id = index, name = track.name)
-      }
+      player
+        .getTracks(
+          IMedia.Track.Type.Video,
+        )?.mapIndexed { index, track ->
+          val video = track as? IMedia.VideoTrack
+          val width = video?.width ?: 0
+          val height = video?.height ?: 0
+          val language = track.language ?: MediaPlayerConstants.UNDETERMINED_LANGUAGE
 
-    val audio = listOf(disableAudioTrack) + (audios ?: emptyList())
-    val video = listOf(disableTrack) + (videos ?: emptyList())
-    val subtitle = listOf(disableTrack) + (subtitles ?: emptyList())
+          VideoTrack(
+            id = index,
+            name = track.name,
+            width = width,
+            height = height,
+            language = language,
+            selected = track.selected,
+          )
+        } ?: emptyList()
+    val subtitles =
+      player
+        .getTracks(
+          IMedia.Track.Type.Text,
+        )?.mapIndexed { index, track ->
+          val language = track.language ?: MediaPlayerConstants.UNDETERMINED_LANGUAGE
+
+          SubtitleTrack(
+            id = index,
+            name = track.name,
+            language = language,
+            selected = track.selected,
+          )
+        } ?: emptyList()
+
+    val disableAudioTrack =
+      AudioTrack(
+        id = -1,
+        name = "Disable",
+        selected = audios.none { track -> track.selected },
+      )
+    val disableVideoTrack =
+      VideoTrack(
+        id = -1,
+        name = "Disable",
+        selected = videos.none { track -> track.selected },
+      )
+    val disableSubtitleTrack =
+      SubtitleTrack(
+        id = -1,
+        name = "Disable",
+        selected = subtitles.none { track -> track.selected },
+      )
+
+    val audio = listOf(disableAudioTrack) + audios
+    val video = listOf(disableVideoTrack) + videos
+    val subtitle = listOf(disableSubtitleTrack) + subtitles
 
     return MediaTracks(
       audio = audio,

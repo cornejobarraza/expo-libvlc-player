@@ -28,6 +28,7 @@ enum MediaPlayerConstants {
   static let seekStep: TimeInterval = 10.0
   static let frameRatePrecision: Double = 1_000_000.0
   static let bitsPerKilobit: Int = 1_000
+  static let undeterminedLanguage: String = "und"
 
   static let dialogCustomUI: Bool = true
 

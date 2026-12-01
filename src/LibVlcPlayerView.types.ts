@@ -15,8 +15,8 @@ export interface Metadata {
 export type SlaveType = "audio" | "subtitle";
 
 export interface Slave {
-  source: Asset;
   type: SlaveType;
+  source: Asset;
   selected?: boolean;
 }
 
@@ -86,22 +86,43 @@ export interface Time {
   value: number;
 }
 
-export interface MediaTrack {
+export interface AudioTrack {
   id: number;
   name: string;
+  channels: number;
+  /**
+   * Language code or `"und"` when undetermined
+   */
+  language: string;
+  selected: boolean;
 }
 
-export interface AudioTrack extends MediaTrack {
+export interface VideoTrack {
+  id: number;
+  name: string;
+  width: number;
+  height: number;
   /**
-   * The number of audio channels
+   * Language code or `"und"` when undetermined
    */
-  channels: number;
+  language: string;
+  selected: boolean;
+}
+
+export interface SubtitleTrack {
+  id: number;
+  name: string;
+  /**
+   * Language code or `"und"` when undetermined
+   */
+  language: string;
+  selected: boolean;
 }
 
 export interface MediaTracks {
   audio: AudioTrack[];
-  video: MediaTrack[];
-  subtitle: MediaTrack[];
+  video: VideoTrack[];
+  subtitle: SubtitleTrack[];
 }
 
 export interface Recording {
@@ -299,8 +320,8 @@ export interface PlayerProps {
    *   {...props}
    *   slaves={[
    *     {
-   *       source: "file://path/to/subtitle.srt",
    *       type: "subtitle",
+   *       source: "file://path/to/subtitle.srt",
    *       selected: true,
    *     },
    *   ]}

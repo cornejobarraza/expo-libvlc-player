@@ -239,8 +239,8 @@ type SlaveType = "audio" | "subtitle";
 
 ```ts
 interface Slave {
-  source: Asset;
   type: SlaveType;
+  source: Asset;
   selected?: boolean;
 }
 ```
@@ -323,20 +323,39 @@ interface Time {
 }
 ```
 
-#### `MediaTrack`
-
-```ts
-interface MediaTrack {
-  id: number;
-  name: string;
-}
-```
-
 #### `AudioTrack`
 
 ```ts
-interface AudioTrack extends MediaTrack {
+interface AudioTrack {
+  id: number;
+  name: string;
   channels: number;
+  language: string;
+  selected: boolean;
+}
+```
+
+#### `VideoTrack`
+
+```ts
+interface VideoTrack {
+  id: number;
+  name: string;
+  width: number;
+  height: number;
+  language: string;
+  selected: boolean;
+}
+```
+
+#### `SubtitleTrack`
+
+```ts
+interface SubtitleTrack {
+  id: number;
+  name: string;
+  language: string;
+  selected: boolean;
 }
 ```
 
@@ -345,8 +364,8 @@ interface AudioTrack extends MediaTrack {
 ```ts
 interface MediaTracks {
   audio: AudioTrack[];
-  video: MediaTrack[];
-  subtitle: MediaTrack[];
+  video: VideoTrack[];
+  subtitle: SubtitleTrack[];
 }
 ```
 

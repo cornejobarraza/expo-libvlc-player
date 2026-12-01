@@ -101,10 +101,10 @@ class MediaPlayer: NSObject {
   func addPlayerSlaves(_ slaves: [Slave]) {
     if let player = mediaPlayer {
       for slave in slaves {
-        let source = slave.source
         let type = slave.type == "subtitle" ?
           VLCMediaPlaybackSlaveType.subtitle :
           VLCMediaPlaybackSlaveType.audio
+        let source = slave.source
         let selected = slave.selected ?? false
 
         guard let url = URL(string: source) else {
@@ -352,36 +352,69 @@ class MediaPlayer: NSObject {
   private func getMediaTracks() -> MediaTracks {
     guard let player = mediaPlayer else { return MediaTracks() }
 
-    let disableAudioTrack = AudioTrack(id: -1, name: "Disable")
-    let disableTrack = MediaTrack(id: -1, name: "Disable")
-
     let audios = player.audioTracks.enumerated()
     let videos = player.videoTracks.enumerated()
     let subtitles = player.textTracks.enumerated()
 
-    let audio = [disableAudioTrack] + audios.map { index, track in
+    let audio = audios.map { index, track in
       let audio = track.audio
       let channels = Int(audio?.channelsNumber ?? 0)
+      let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
 
       return AudioTrack(
         id: index,
         name: track.trackName,
-        channels: channels
+        channels: channels,
+        language: language,
+        selected: track.isSelected
       )
     }
-    let video = [disableTrack] + videos.map { index, track in MediaTrack(
-      id: index,
-      name: track.trackName
-    ) }
-    let subtitle = [disableTrack] + subtitles.map { index, track in MediaTrack(
-      id: index,
-      name: track.trackName
-    ) }
+    let video = videos.map { index, track in
+      let video = track.video
+      let width = Int(video?.width ?? 0)
+      let height = Int(video?.height ?? 0)
+      let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
+
+      return VideoTrack(
+        id: index,
+        name: track.trackName,
+        width: width,
+        height: height,
+        language: language,
+        selected: track.isSelected
+      )
+    }
+    let subtitle = subtitles.map { index, track in
+      let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
+
+      return SubtitleTrack(
+        id: index,
+        name: track.trackName,
+        language: language,
+        selected: track.isSelected
+      )
+    }
+
+    let disableAudioTrack = AudioTrack(
+      id: -1,
+      name: "Disable",
+      selected: !audio.contains { track in track.selected }
+    )
+    let disableVideoTrack = VideoTrack(
+      id: -1,
+      name: "Disable",
+      selected: !video.contains { track in track.selected }
+    )
+    let disableSubtitleTrack = SubtitleTrack(
+      id: -1,
+      name: "Disable",
+      selected: !subtitle.contains { track in track.selected }
+    )
 
     return MediaTracks(
-      audio: audio,
-      video: video,
-      subtitle: subtitle
+      audio: [disableAudioTrack] + audio,
+      video: [disableVideoTrack] + video,
+      subtitle: [disableSubtitleTrack] + subtitle
     )
   }
 

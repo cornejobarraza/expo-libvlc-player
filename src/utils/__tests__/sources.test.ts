@@ -54,12 +54,12 @@ describe(parseNativeSlaves, () => {
 
     expect(
       parseNativeSlaves([
-        { source: AUDIO_URL, type: "audio" },
-        { source: ASSET_ID, type: "subtitle", selected: true },
+        { type: "audio", source: AUDIO_URL },
+        { type: "subtitle", source: ASSET_ID, selected: true },
       ])
     ).toEqual([
-      { source: AUDIO_URL, type: "audio" },
-      { source: ASSET_URI, type: "subtitle", selected: true },
+      { type: "audio", source: AUDIO_URL },
+      { type: "subtitle", source: ASSET_URI, selected: true },
     ]);
   });
 
@@ -107,7 +107,7 @@ describe(parseNativeProps, () => {
         source: ASSET_ID,
         metadata: { ...METADATA, artworkURL: ASSET_ID },
         options: ["--network-caching=1000"],
-        slaves: [{ source: ASSET_ID, type: "audio" }],
+        slaves: [{ type: "audio", source: ASSET_ID }],
         tracks: { audio: 1 },
         time: 30_000,
         autoplay: false,
@@ -116,7 +116,7 @@ describe(parseNativeProps, () => {
       source: ASSET_URI,
       metadata: { ...METADATA, artworkURL: ASSET_URI },
       options: ["--network-caching=1000"],
-      slaves: [{ source: ASSET_URI, type: "audio" }],
+      slaves: [{ type: "audio", source: ASSET_URI }],
       tracks: { audio: 1 },
       time: 30_000,
       autoplay: false,

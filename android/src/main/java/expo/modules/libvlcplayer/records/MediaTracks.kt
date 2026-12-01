@@ -6,7 +6,7 @@ import java.io.Serializable
 
 class MediaTracks(
   @Field val audio: List<AudioTrack> = emptyList(),
-  @Field val video: List<MediaTrack> = emptyList(),
-  @Field val subtitle: List<MediaTrack> = emptyList(),
+  @Field val video: List<VideoTrack> = emptyList(),
+  @Field val subtitle: List<SubtitleTrack> = emptyList(),
 ) : Record,
   Serializable

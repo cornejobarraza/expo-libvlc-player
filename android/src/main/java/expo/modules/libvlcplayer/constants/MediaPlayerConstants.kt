@@ -36,6 +36,7 @@ object MediaPlayerConstants {
   const val SEEK_STEP_MS: Long = 10_000L
   const val FRAME_RATE_PRECISION: Double = 1_000_000.0
   const val BITS_PER_KILOBIT: Int = 1_000
+  const val UNDETERMINED_LANGUAGE: String = "und"
 
   val DISPLAY_MANAGER: DisplayManager?
     get() = null

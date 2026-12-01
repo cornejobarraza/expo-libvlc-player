@@ -5,7 +5,7 @@ const PLAYER_PROPS = {
   source: "https://example.com/video.mp4",
   metadata: { title: "Big Buck Bunny" },
   options: ["--network-caching=1000"],
-  slaves: [{ source: "https://example.com/audio.mp3", type: "audio" }],
+  slaves: [{ type: "audio", source: "https://example.com/audio.mp3" }],
   tracks: { audio: 1 },
   delays: { subtitle: 1_000_000 },
   scale: 2,

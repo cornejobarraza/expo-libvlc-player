@@ -73,7 +73,7 @@ class LibVlcPlayerView: ExpoView {
     didSet {
       let newSlaves = slaves.filter { slave in
         !oldValue
-          .contains { existing in existing.source == slave.source && existing.type == slave.type }
+          .contains { existing in existing.type == slave.type && existing.source == slave.source }
       }
 
       if !newSlaves.isEmpty {

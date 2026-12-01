@@ -6,6 +6,7 @@ import LibVlcPlayerView from "../LibVlcPlayerView";
 import {
   type LibVlcPlayerViewNativeProps,
   type LibVlcPlayerViewRef,
+  type MediaTracks,
   type PlayerProps,
 } from "../LibVlcPlayerView.types";
 
@@ -65,7 +66,7 @@ const PLAYER_PROPS = {
   source: VIDEO_URL,
   metadata: METADATA,
   options: ["--network-caching=1000"],
-  slaves: [{ source: AUDIO_URL, type: "audio" }],
+  slaves: [{ type: "audio", source: AUDIO_URL }],
   tracks: { audio: 1 },
   delays: { subtitle: 1_000_000 },
   scale: 2,
@@ -96,6 +97,22 @@ const REF_CALLS: { [K in keyof LibVlcPlayerViewRef]: Parameters<LibVlcPlayerView
   stopPictureInPicture: [],
 };
 
+const MEDIA_TRACKS: MediaTracks = {
+  audio: [
+    { id: -1, name: "Disable", channels: 0, language: "und", selected: false },
+    { id: 0, name: "Track 1 - [English]", channels: 2, language: "eng", selected: true },
+    { id: 1, name: "Track 2 - [Japanese]", channels: 6, language: "jpn", selected: false },
+  ],
+  video: [
+    { id: -1, name: "Disable", width: 0, height: 0, language: "und", selected: false },
+    { id: 0, name: "Track 1", width: 1920, height: 1080, language: "und", selected: true },
+  ],
+  subtitle: [
+    { id: -1, name: "Disable", language: "und", selected: true },
+    { id: 0, name: "Track 1 - [Spanish]", language: "spa", selected: false },
+  ],
+};
+
 const EVENT_PAYLOADS = [
   ["onBuffering", { value: 0.42 }],
   ["onEncounteredError", { message: "Failed to open media" }],
@@ -113,7 +130,7 @@ const EVENT_PAYLOADS = [
   ["onDialogProgress", { value: 0.5 }],
   ["onTimeChanged", { value: 1000 }],
   ["onPositionChanged", { value: 0.5 }],
-  ["onESAdded", { audio: [{ id: 1, name: "Track 1" }], video: [], subtitle: [] }],
+  ["onESAdded", MEDIA_TRACKS],
   ["onRecordChanged", { path: "/records" }],
   ["onSnapshotTaken", { path: "/snapshots/1.png" }],
 ] as const;
@@ -392,15 +409,15 @@ describe("LibVlcPlayerView", () => {
         <LibVlcPlayerView
           source={VIDEO_URL}
           slaves={[
-            { source: AUDIO_URL, type: "audio" },
-            { source: 7, type: "subtitle", selected: true },
+            { type: "audio", source: AUDIO_URL },
+            { type: "subtitle", source: 7, selected: true },
           ]}
         />
       );
 
       expect(getNativeProps().slaves).toEqual([
-        { source: AUDIO_URL, type: "audio" },
-        { source: SUBTITLE_URI, type: "subtitle", selected: true },
+        { type: "audio", source: AUDIO_URL },
+        { type: "subtitle", source: SUBTITLE_URI, selected: true },
       ]);
     });
 

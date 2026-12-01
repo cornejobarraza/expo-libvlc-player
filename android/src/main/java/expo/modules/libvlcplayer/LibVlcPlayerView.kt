@@ -105,7 +105,7 @@ class LibVlcPlayerView(
       val newSlaves =
         value.filter { slave ->
           oldValue.none { existing ->
-            existing.source == slave.source && existing.type == slave.type
+            existing.type == slave.type && existing.source == slave.source
           }
         }
 
