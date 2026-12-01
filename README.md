@@ -169,6 +169,7 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 | `onTimeChanged`           | Called after the `TimeChanged` player event                  | [`Time`](#time)               |
 | `onPositionChanged`       | Called after the `PositionChanged` player event              | [`Position`](#position)       |
 | `onESAdded`               | Called after the `ESAdded` player event                      | [`MediaTracks`](#mediatracks) |
+| `onESSelected`            | Called after the `ESSelected` player event                   | [`MediaTracks`](#mediatracks) |
 | `onRecordChanged`         | Called after the `RecordChanged` player event                | [`Recording`](#recording)     |
 | `onSnapshotTaken`         | Called after a media snapshot is taken                       | [`Snapshot`](#snapshot)       |
 | `onFirstPlay`             | Called after the player first playing event                  | [`MediaInfo`](#mediainfo)     |

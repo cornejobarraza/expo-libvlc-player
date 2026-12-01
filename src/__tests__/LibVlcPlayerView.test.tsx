@@ -131,6 +131,7 @@ const EVENT_PAYLOADS = [
   ["onTimeChanged", { value: 1000 }],
   ["onPositionChanged", { value: 0.5 }],
   ["onESAdded", MEDIA_TRACKS],
+  ["onESSelected", MEDIA_TRACKS],
   ["onRecordChanged", { path: "/records" }],
   ["onSnapshotTaken", { path: "/snapshots/1.png" }],
 ] as const;

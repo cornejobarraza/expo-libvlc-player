@@ -561,6 +561,8 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     if trackType == .video {
       MediaPlayerManager.shared.keepAwakeManager.toggleKeepAwake(view)
     }
+
+    view.onESSelected(getMediaTracks())
   }
 
   func mediaPlayerStartedRecording(_: VLCMediaPlayer) {

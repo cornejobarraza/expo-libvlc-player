@@ -819,6 +819,8 @@ private fun MediaPlayer.setPlayerListener() {
               resetVideoTrack()
               MediaPlayerManager.keepAwakeManager.toggleKeepAwake(view)
             }
+
+            view.onESSelected(getMediaTracks())
           }
 
           Event.PausableChanged -> {

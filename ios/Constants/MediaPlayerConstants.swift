@@ -11,6 +11,7 @@ enum MediaPlayerConstants {
     "onTimeChanged",
     "onPositionChanged",
     "onESAdded",
+    "onESSelected",
     "onRecordChanged",
     "onSnapshotTaken",
     "onFirstPlay",
@@ -38,6 +39,6 @@ enum MediaPlayerConstants {
   static let mediaArtworkSchemes: Set<String> = ["http", "https", "file"]
 
   static let expDelayMultiplier: Double = 2.0
-  static let retryDelayMs: Double = 150.0
+  static let retryDelayMs: Double = 300.0
   static let maxRetryCount: Int = 2
 }

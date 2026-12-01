@@ -17,6 +17,7 @@ object MediaPlayerConstants {
       "onTimeChanged",
       "onPositionChanged",
       "onESAdded",
+      "onESSelected",
       "onRecordChanged",
       "onSnapshotTaken",
       "onFirstPlay",
@@ -66,6 +67,6 @@ object MediaPlayerConstants {
   const val PIP_ACTION_PREFIX: String = "pip_action"
 
   const val EXP_DELAY_MULTIPLIER: Double = 2.0
-  const val RETRY_DELAY_MS: Double = 150.0
+  const val RETRY_DELAY_MS: Double = 300.0
   const val MAX_RETRY_COUNT: Int = 2
 }

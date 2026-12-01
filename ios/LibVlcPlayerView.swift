@@ -20,6 +20,7 @@ class LibVlcPlayerView: ExpoView {
   let onTimeChanged = EventDispatcher()
   let onPositionChanged = EventDispatcher()
   let onESAdded = EventDispatcher()
+  let onESSelected = EventDispatcher()
   let onRecordChanged = EventDispatcher()
   let onSnapshotTaken = EventDispatcher()
   let onFirstPlay = EventDispatcher()

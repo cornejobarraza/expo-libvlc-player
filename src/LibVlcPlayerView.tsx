@@ -56,6 +56,7 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
         onTimeChanged={forwardNativeEvent(props.onTimeChanged)}
         onPositionChanged={forwardNativeEvent(props.onPositionChanged)}
         onESAdded={forwardNativeEvent(props.onESAdded)}
+        onESSelected={forwardNativeEvent(props.onESSelected)}
         onRecordChanged={forwardNativeEvent(props.onRecordChanged)}
         onSnapshotTaken={forwardNativeEvent(props.onSnapshotTaken)}
         onFirstPlay={forwardNativeEvent(handleFirstPlay)}

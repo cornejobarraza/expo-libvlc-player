@@ -500,6 +500,10 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onESAdded?: (event: MediaTracks) => void;
     /**
+     * Called after the `ESSelected` player event
+     */
+    onESSelected?: (event: MediaTracks) => void;
+    /**
      * Called after the `RecordChanged` player event
      */
     onRecordChanged?: (event: Recording) => void;
@@ -567,6 +571,7 @@ export type LibVlcPlayerViewNativeProps = ViewProps &
     onTimeChanged?: (event: NativeEvent<Time>) => void;
     onPositionChanged?: (event: NativeEvent<Position>) => void;
     onESAdded?: (event: NativeEvent<MediaTracks>) => void;
+    onESSelected?: (event: NativeEvent<MediaTracks>) => void;
     onRecordChanged?: (event: NativeEvent<Recording>) => void;
     onSnapshotTaken?: (event: NativeEvent<Snapshot>) => void;
     onFirstPlay?: (event: NativeEvent<MediaInfo>) => void;
