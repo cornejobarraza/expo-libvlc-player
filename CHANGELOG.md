@@ -6,11 +6,22 @@
 
 ### 🎉 New features
 
-- Add channel count to audio tracks ([#41](https://github.com/cornejobarraza/expo-libvlc-player/pull/41) by [@ejkkan](https://github.com/ejkkan))
-
 ### 🐛 Bug fixes
 
 ### 💡 Others
+
+## 58.0.28 - 2026-12-01
+
+### 🛠 Breaking changes
+
+- Dropped MediaTrack for track specific types
+
+### 🎉 New features
+
+- Added ESDeleted and ESSelected player events
+- Added language and selected state to media tracks
+- Added width and height to video tracks
+- Add channel count to audio tracks ([#41](https://github.com/cornejobarraza/expo-libvlc-player/pull/41) by [@ejkkan](https://github.com/ejkkan))
 
 ## 58.0.27 - 2026-11-28
 
