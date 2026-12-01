@@ -6,7 +6,7 @@
 
 ### 🎉 New features
 
-- Added `channels` to audio tracks (the number of audio channels, e.g. 2 for stereo, 6 for 5.1) on Android and iOS
+- Add channel count to audio tracks ([#41](https://github.com/cornejobarraza/expo-libvlc-player/pull/41) by [@ejkkan](https://github.com/ejkkan))
 
 ### 🐛 Bug fixes
 

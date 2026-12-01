@@ -332,11 +332,19 @@ interface MediaTrack {
 }
 ```
 
+#### `AudioTrack`
+
+```ts
+interface AudioTrack extends MediaTrack {
+  channels: number;
+}
+```
+
 #### `MediaTracks`
 
 ```ts
 interface MediaTracks {
-  audio: MediaTrack[];
+  audio: AudioTrack[];
   video: MediaTrack[];
   subtitle: MediaTrack[];
 }
