@@ -360,7 +360,8 @@ class MediaPlayer: NSObject {
 
     let audio = [disableTrack] + audios.map { index, audio in MediaTrack(
       id: index,
-      name: audio.trackName
+      name: audio.trackName,
+      channels: audio.audio.map { Int($0.channelsNumber) }
     ) }
     let video = [disableTrack] + videos.map { index, video in MediaTrack(
       id: index,

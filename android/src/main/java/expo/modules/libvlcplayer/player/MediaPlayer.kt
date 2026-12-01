@@ -610,7 +610,13 @@ class MediaPlayer(
       player
         .getTracks(
           IMedia.Track.Type.Audio,
-        )?.mapIndexed { index, track -> MediaTrack(id = index, name = track.name) }
+        )?.mapIndexed { index, track ->
+          MediaTrack(
+            id = index,
+            name = track.name,
+            channels = (track as? IMedia.AudioTrack)?.channels,
+          )
+        }
     val videos =
       player.getTracks(IMedia.Track.Type.Video)?.mapIndexed {
         index,

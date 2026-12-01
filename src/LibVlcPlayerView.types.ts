@@ -89,6 +89,12 @@ export interface Time {
 export interface MediaTrack {
   id: number;
   name: string;
+  /**
+   * Audio tracks only: the number of audio channels (2 = stereo, 6 = 5.1)
+   *
+   * @note Can be `0` while the demuxer does not know it yet (some live MPEG-TS streams)
+   */
+  channels?: number;
 }
 
 export interface MediaTracks {

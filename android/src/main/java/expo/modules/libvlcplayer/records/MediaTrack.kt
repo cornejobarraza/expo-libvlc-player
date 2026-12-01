@@ -7,5 +7,6 @@ import java.io.Serializable
 class MediaTrack(
   @Field val id: Int = 0,
   @Field val name: String = "",
+  @Field val channels: Int? = null,
 ) : Record,
   Serializable

@@ -6,6 +6,8 @@
 
 ### 🎉 New features
 
+- Added `channels` to audio tracks (the number of audio channels, e.g. 2 for stereo, 6 for 5.1) on Android and iOS
+
 ### 🐛 Bug fixes
 
 ### 💡 Others
