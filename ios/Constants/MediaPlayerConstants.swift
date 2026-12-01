@@ -11,6 +11,7 @@ enum MediaPlayerConstants {
     "onTimeChanged",
     "onPositionChanged",
     "onESAdded",
+    "onESDeleted",
     "onESSelected",
     "onRecordChanged",
     "onSnapshotTaken",

@@ -553,6 +553,10 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     view.onESAdded(getMediaTracks())
   }
 
+  func mediaPlayerTrackRemoved(_: String, with _: VLCMedia.TrackType) {
+    view.onESDeleted(getMediaTracks())
+  }
+
   func mediaPlayerTrackSelected(
     _ trackType: VLCMedia.TrackType,
     selectedId _: String,

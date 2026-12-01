@@ -61,6 +61,7 @@ class LibVlcPlayerView(
   val onTimeChanged by EventDispatcher()
   val onPositionChanged by EventDispatcher()
   val onESAdded by EventDispatcher<MediaTracks>()
+  val onESDeleted by EventDispatcher<MediaTracks>()
   val onESSelected by EventDispatcher<MediaTracks>()
   val onRecordChanged by EventDispatcher<NullableMap>()
   val onSnapshotTaken by EventDispatcher()

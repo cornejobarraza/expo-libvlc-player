@@ -814,6 +814,10 @@ private fun MediaPlayer.setPlayerListener() {
             view.onESAdded(getMediaTracks())
           }
 
+          Event.ESDeleted -> {
+            view.onESDeleted(getMediaTracks())
+          }
+
           Event.ESSelected -> {
             if (event.getEsChangedType() == IMedia.Track.Type.Video) {
               resetVideoTrack()
