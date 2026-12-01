@@ -352,23 +352,30 @@ class MediaPlayer: NSObject {
   private func getMediaTracks() -> MediaTracks {
     guard let player = mediaPlayer else { return MediaTracks() }
 
+    let disableAudioTrack = AudioTrack(id: -1, name: "Disable")
     let disableTrack = MediaTrack(id: -1, name: "Disable")
 
     let audios = player.audioTracks.enumerated()
     let videos = player.videoTracks.enumerated()
     let subtitles = player.textTracks.enumerated()
 
-    let audio = [disableTrack] + audios.map { index, audio in MediaTrack(
+    let audio = [disableAudioTrack] + audios.map { index, track in
+      let audio = track.audio
+      let channels = Int(audio?.channelsNumber ?? 0)
+
+      return AudioTrack(
+        id: index,
+        name: track.trackName,
+        channels: channels
+      )
+    }
+    let video = [disableTrack] + videos.map { index, track in MediaTrack(
       id: index,
-      name: audio.trackName
+      name: track.trackName
     ) }
-    let video = [disableTrack] + videos.map { index, video in MediaTrack(
+    let subtitle = [disableTrack] + subtitles.map { index, track in MediaTrack(
       id: index,
-      name: video.trackName
-    ) }
-    let subtitle = [disableTrack] + subtitles.map { index, subtitle in MediaTrack(
-      id: index,
-      name: subtitle.trackName
+      name: track.trackName
     ) }
 
     return MediaTracks(

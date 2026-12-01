@@ -6,6 +6,8 @@
 
 ### 🎉 New features
 
+- Add channel count to audio tracks ([#41](https://github.com/cornejobarraza/expo-libvlc-player/pull/41) by [@ejkkan](https://github.com/ejkkan))
+
 ### 🐛 Bug fixes
 
 ### 💡 Others

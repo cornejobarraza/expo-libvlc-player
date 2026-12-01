@@ -91,8 +91,15 @@ export interface MediaTrack {
   name: string;
 }
 
+export interface AudioTrack extends MediaTrack {
+  /**
+   * The number of audio channels
+   */
+  channels: number;
+}
+
 export interface MediaTracks {
-  audio: MediaTrack[];
+  audio: AudioTrack[];
   video: MediaTrack[];
   subtitle: MediaTrack[];
 }

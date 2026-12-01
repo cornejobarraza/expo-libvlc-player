@@ -10,6 +10,7 @@ import expo.modules.libvlcplayer.LibVlcPlayerView
 import expo.modules.libvlcplayer.constants.MediaPlayerConstants
 import expo.modules.libvlcplayer.enums.VideoContentFit
 import expo.modules.libvlcplayer.managers.MediaPlayerManager
+import expo.modules.libvlcplayer.records.AudioTrack
 import expo.modules.libvlcplayer.records.Dialog
 import expo.modules.libvlcplayer.records.Media
 import expo.modules.libvlcplayer.records.MediaInfo
@@ -604,13 +605,23 @@ class MediaPlayer(
   fun getMediaTracks(): MediaTracks {
     val player = mediaPlayer ?: return MediaTracks()
 
+    val disableAudioTrack = AudioTrack(id = -1, name = "Disable")
     val disableTrack = MediaTrack(id = -1, name = "Disable")
 
     val audios =
       player
         .getTracks(
           IMedia.Track.Type.Audio,
-        )?.mapIndexed { index, track -> MediaTrack(id = index, name = track.name) }
+        )?.mapIndexed { index, track ->
+          val audio = track as? IMedia.AudioTrack
+          val channels = audio?.channels ?: 0
+
+          AudioTrack(
+            id = index,
+            name = track.name,
+            channels = channels,
+          )
+        }
     val videos =
       player.getTracks(IMedia.Track.Type.Video)?.mapIndexed {
         index,
@@ -626,7 +637,7 @@ class MediaPlayer(
         MediaTrack(id = index, name = track.name)
       }
 
-    val audio = listOf(disableTrack) + (audios ?: emptyList())
+    val audio = listOf(disableAudioTrack) + (audios ?: emptyList())
     val video = listOf(disableTrack) + (videos ?: emptyList())
     val subtitle = listOf(disableTrack) + (subtitles ?: emptyList())
 
