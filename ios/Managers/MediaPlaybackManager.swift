@@ -53,9 +53,9 @@ class MediaPlaybackManager {
 
   func refreshPlaybackView(_ view: LibVlcPlayerView) {
     DispatchQueue.main.async { [weak self, weak view] in
-      guard let self, let view else { return }
+      guard let view else { return }
 
-      refreshSession(view)
+      self?.refreshSession(view)
     }
   }
 

@@ -44,7 +44,6 @@ class MediaPlayer(
   private val context = view.context
 
   val video: VLCVideoLayout = VLCVideoLayout(context)
-  val picture: VLCVideoLayout = VLCVideoLayout(context)
 
   var libVlc: LibVLC? = null
   var mediaPlayer: VLCMediaPlayer? = null
@@ -52,7 +51,6 @@ class MediaPlayer(
 
   private var libVlcDispatcher: CoroutineDispatcher? = null
   private var sourceFd: AssetFileDescriptor? = null
-  private var videoTrack: IMedia.Track? = null
   private var surfaceKeeper: SurfaceTextureKeeper? = null
     set(value) {
       field?.release()
@@ -100,10 +98,6 @@ class MediaPlayer(
 
   @Suppress("OPT_IN_USAGE")
   private fun createPlayer() {
-    if (!view.pictureInPicture) {
-      MediaPlayerManager.pictureInPictureManager.removePipView(view)
-    }
-
     libVlc = LibVLC(context, view.options)
     setDialogCallbacks()
 
@@ -198,7 +192,7 @@ class MediaPlayer(
           URI(source)
         } catch (_: Exception) {
           view.onEncounteredError(
-            mapOf("message" to "Invalid source, ${slave.type} could not be added"),
+            mapOf("message" to "Invalid slave, $source could not be added"),
           )
           return@forEach
         }
@@ -236,7 +230,6 @@ class MediaPlayer(
     vlcDialog = null
     libVlcDispatcher = null
     sourceFd = null
-    videoTrack = null
     canPause = false
     userStop = false
     firstPlay = false
@@ -266,14 +259,7 @@ class MediaPlayer(
   }
 
   private fun attachPlayer() {
-    val layout =
-      if (MediaPlayerManager.pictureInPictureManager.isInPipLayout(view)) {
-        picture
-      } else {
-        video
-      }
-
-    attachPlayerView(layout)
+    attachPlayerView(video)
     addPlayerView(video)
   }
 
@@ -309,30 +295,12 @@ class MediaPlayer(
     }
   }
 
-  fun switchPlayerView(layout: VLCVideoLayout) {
-    saveVideoTrack()
-    detachPlayerView()
-    attachPlayerView(layout)
-  }
+  fun reparentPlayerView(parent: ViewGroup) {
+    val current = video.parent as? ViewGroup
 
-  private fun saveVideoTrack() {
-    mediaPlayer?.let { player ->
-      val track = player.getSelectedTrack(IMedia.Track.Type.Video)
-
-      videoTrack = track
-    }
-  }
-
-  fun resetVideoTrack() {
-    mediaPlayer?.let { player ->
-      val track = player.getSelectedTrack(IMedia.Track.Type.Video)
-      val trackId = videoTrack?.id
-
-      if (trackId != null && track?.id != trackId) {
-        player.selectTrack(trackId)
-      }
-
-      videoTrack = null
+    if (current != parent) {
+      current?.removeView(video)
+      parent.addView(video)
     }
   }
 
@@ -422,15 +390,9 @@ class MediaPlayer(
     }
   }
 
-  fun applyContentFit() {
-    setContentFit(layout = video)
-    setContentFit(layout = picture)
-    MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
-  }
-
-  private fun setContentFit(layout: VLCVideoLayout) {
+  fun setContentFit() {
     view.post {
-      getTextureView(layout)?.let { textureView ->
+      getTextureView(video)?.let { textureView ->
         val matrix = Matrix()
 
         val video = getVideo()
@@ -482,6 +444,8 @@ class MediaPlayer(
         textureView.setTransform(matrix)
       }
     }
+
+    MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
   }
 
   fun withPlayer(
@@ -514,17 +478,13 @@ class MediaPlayer(
 
   inline fun <reified T : VLCDialog> withDialog(block: (T) -> Unit) {
     when (val dialog = vlcDialog) {
-      null -> {
-        view.onEncounteredError(mapOf("message" to "Dialog not available"))
-      }
-
       is T -> {
         vlcDialog = null
         block(dialog)
       }
 
       else -> {
-        view.onEncounteredError(mapOf("message" to "Dialog type not available"))
+        view.onEncounteredError(mapOf("message" to "Dialog not available"))
       }
     }
   }
@@ -753,7 +713,7 @@ private fun MediaPlayer.setPlayerListener() {
 
                 retryUntil {
                   if (hasVideoSize) {
-                    applyContentFit()
+                    setContentFit()
                   }
 
                   return@retryUntil hasVideoSize
@@ -820,7 +780,6 @@ private fun MediaPlayer.setPlayerListener() {
 
           Event.ESSelected -> {
             if (event.getEsChangedType() == IMedia.Track.Type.Video) {
-              resetVideoTrack()
               MediaPlayerManager.keepAwakeManager.toggleKeepAwake(view)
             }
 

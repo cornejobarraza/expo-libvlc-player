@@ -44,8 +44,8 @@ class LibVlcPlayerView: ExpoView {
 
   override var bounds: CGRect {
     didSet {
-      player.applyBounds()
-      player.applyContentFit()
+      player.setBounds()
+      player.setContentFit()
     }
   }
 
@@ -104,7 +104,7 @@ class LibVlcPlayerView: ExpoView {
 
   var contentFit: VideoContentFit = .contain {
     didSet {
-      player.applyContentFit()
+      player.setContentFit()
     }
   }
 
@@ -187,7 +187,7 @@ class LibVlcPlayerView: ExpoView {
   var pictureInPicture: Bool = false {
     didSet {
       if pictureInPicture != oldValue {
-        player.shouldInit = true
+        MediaPlayerManager.shared.pictureInPictureManager.updatePipView(self)
       }
     }
   }

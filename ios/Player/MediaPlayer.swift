@@ -6,8 +6,7 @@ class MediaPlayer: NSObject {
   private unowned let view: LibVlcPlayerView
   private let viewID: ObjectIdentifier
 
-  private let video: MediaPlayerDrawable = .init()
-  private var picture: PictureInPictureDrawable!
+  private let video: MediaPlayerDrawable
 
   private var library: VLCLibrary?
   var mediaPlayer: VLCMediaPlayer?
@@ -42,7 +41,7 @@ class MediaPlayer: NSObject {
   init(_ view: LibVlcPlayerView) {
     self.view = view
     viewID = ObjectIdentifier(view)
-    picture = PictureInPictureDrawable(view)
+    video = MediaPlayerDrawable(view)
     super.init()
   }
 
@@ -59,18 +58,9 @@ class MediaPlayer: NSObject {
   }
 
   private func createPlayer() {
-    let drawable: MediaPlayerDrawable
-
-    if view.pictureInPicture {
-      drawable = picture
-    } else {
-      MediaPlayerManager.shared.pictureInPictureManager.removePipView(viewID)
-      drawable = video
-    }
-
     library = VLCLibrary(options: view.options)
     mediaPlayer = VLCMediaPlayer(library: library!)
-    mediaPlayer!.drawable = drawable
+    mediaPlayer!.drawable = video
     mediaPlayer!.delegate = self
 
     vlcDialogProvider = VLCDialogProvider(
@@ -95,7 +85,7 @@ class MediaPlayer: NSObject {
     shouldInitTime = true
 
     view.subviews.forEach { subview in subview.removeFromSuperview() }
-    view.addSubview(drawable)
+    view.addSubview(video)
   }
 
   func addPlayerSlaves(_ slaves: [Slave]) {
@@ -108,7 +98,7 @@ class MediaPlayer: NSObject {
         let selected = slave.selected ?? false
 
         guard let url = URL(string: source) else {
-          view.onEncounteredError(["message": "Invalid source, \(slave.type) could not be added"])
+          view.onEncounteredError(["message": "Invalid slave, \(source) could not be added"])
           continue
         }
 
@@ -198,24 +188,16 @@ class MediaPlayer: NSObject {
     }
   }
 
-  func applyBounds() {
-    setBounds(drawable: video)
-    setBounds(drawable: picture)
+  func setBounds() {
+    video.transform = .identity
+    video.frame = view.bounds
   }
 
-  private func setBounds(drawable: MediaPlayerDrawable) {
-    drawable.transform = .identity
-    drawable.frame = view.bounds
-  }
-
-  func applyContentFit() {
-    setContentFit(drawable: video)
-    setContentFit(drawable: picture)
-  }
-
-  private func setContentFit(drawable: MediaPlayerDrawable) {
+  func setContentFit() {
     DispatchQueue.main.async { [weak self] in
       guard let self else { return }
+
+      let drawable = video
 
       var transform: CGAffineTransform = .identity
 
@@ -263,22 +245,20 @@ class MediaPlayer: NSObject {
 
   func withDialog<T: VLCDialog>(_: T.Type, _ block: (T) -> Void) {
     switch vlcDialog {
-    case nil:
-      view.onEncounteredError(["message": "Dialog not available"])
     case let dialog as T:
       vlcDialog = nil
       block(dialog)
     default:
-      view.onEncounteredError(["message": "Dialog type not available"])
+      view.onEncounteredError(["message": "Dialog not available"])
     }
   }
 
   func startPictureInPicture() throws {
-    try picture.startPictureInPicture()
+    try video.startPictureInPicture()
   }
 
   func stopPictureInPicture() {
-    picture.stopPictureInPicture()
+    video.stopPictureInPicture()
   }
 
   private func getMediaInfo() -> MediaInfo {
@@ -487,7 +467,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
             guard let self else { return true }
 
             if hasVideoSize {
-              applyContentFit()
+              setContentFit()
             }
 
             return hasVideoSize
@@ -520,7 +500,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
       MediaPlayerManager.shared.audioSessionManager.setAppropriateAudioSession()
       MediaPlayerManager.shared.keepAwakeManager.toggleKeepAwake(view)
       MediaPlayerManager.shared.pictureInPictureManager.refreshPipView(view)
-      picture.updatePipState()
+      video.updatePipState()
     case .error:
       view.onEncounteredError(["message": "Player encountered an error"])
 
@@ -536,7 +516,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
 
   func mediaPlayerLengthChanged(_ length: Int64) {
     pLength = length
-    picture.updatePipState()
+    video.updatePipState()
     MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
   }
 
@@ -546,7 +526,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     view.onTimeChanged(["value": player.time.intValue])
     view.onPositionChanged(["value": player.position])
 
-    picture.updatePipState()
+    video.updatePipState()
   }
 
   func mediaPlayerTrackAdded(_: String, with _: VLCMedia.TrackType) {

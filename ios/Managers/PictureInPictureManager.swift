@@ -18,8 +18,17 @@ class PictureInPictureManager {
 
   func removePipView(_ viewID: ObjectIdentifier) {
     if pipViewID == viewID {
+      pipView?.stopPictureInPicture()
       pipView = nil
       pipViewID = nil
+    }
+  }
+
+  func updatePipView(_ view: LibVlcPlayerView) {
+    if view.pictureInPicture {
+      refreshPipView(view)
+    } else {
+      removePipView(ObjectIdentifier(view))
     }
   }
 

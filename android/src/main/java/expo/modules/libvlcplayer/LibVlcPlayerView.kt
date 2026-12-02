@@ -6,6 +6,7 @@ import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
 import android.view.Surface
+import android.view.ViewGroup
 import expo.modules.kotlin.AppContext
 import expo.modules.kotlin.viewevent.EventDispatcher
 import expo.modules.kotlin.views.ExpoView
@@ -47,8 +48,6 @@ class LibVlcPlayerView(
     get() = player.mediaPlayer
   val video: VLCVideoLayout
     get() = player.video
-  val picture: VLCVideoLayout
-    get() = player.picture
 
   val onBuffering by EventDispatcher()
   val onPlaying by EventDispatcher<Unit>()
@@ -139,7 +138,7 @@ class LibVlcPlayerView(
   var contentFit: VideoContentFit = VideoContentFit.CONTAIN
     set(value) {
       field = value
-      player.applyContentFit()
+      player.setContentFit()
     }
 
   var rate: Double = MediaPlayerConstants.DEFAULT_PLAYER_RATE
@@ -224,7 +223,7 @@ class LibVlcPlayerView(
       field = value
 
       if (value != oldValue) {
-        player.shouldInit = true
+        MediaPlayerManager.pictureInPictureManager.updatePipView(this)
       }
     }
 
@@ -240,12 +239,12 @@ class LibVlcPlayerView(
     oldh: Int,
   ) {
     super.onSizeChanged(w, h, oldw, oldh)
-    player.applyContentFit()
+    player.setContentFit()
   }
 
   fun getTextureView(layout: VLCVideoLayout) = player.getTextureView(layout)
 
-  fun switchPlayerView(layout: VLCVideoLayout) = player.switchPlayerView(layout)
+  fun reparentPlayerView(parent: ViewGroup) = player.reparentPlayerView(parent)
 
   fun initPlayer() = player.initPlayer()
 

@@ -96,6 +96,14 @@ class PictureInPictureManager(
     }
   }
 
+  fun updatePipView(view: LibVlcPlayerView) {
+    if (view.pictureInPicture) {
+      refreshPipView(view)
+    } else {
+      removePipView(view)
+    }
+  }
+
   fun refreshPipView(view: LibVlcPlayerView) {
     if (pipView != view && canClaimPipView(view)) {
       addPipView(view)
@@ -124,8 +132,6 @@ class PictureInPictureManager(
 
   fun isPipView(view: LibVlcPlayerView): Boolean = pipView == view
 
-  fun isInPipLayout(view: LibVlcPlayerView): Boolean = pipView == view && isPipLayout
-
   fun layoutForPipEnter(view: LibVlcPlayerView) {
     if (pipView == view) {
       layoutForPipEnter()
@@ -143,8 +149,7 @@ class PictureInPictureManager(
           child.visibility = View.GONE
         }
 
-        view.switchPlayerView(view.picture)
-        parent.addView(view.picture)
+        view.reparentPlayerView(parent)
 
         isPipLayout = true
       }
@@ -160,13 +165,10 @@ class PictureInPictureManager(
   private fun layoutForPipExit() {
     if (isPipLayout) {
       pipView?.let { view ->
-        val parent = view.picture.parent as? ViewGroup ?: return
-
         childrenVisibility.forEach { (child, visibility) -> child.visibility = visibility }
         childrenVisibility.clear()
 
-        view.switchPlayerView(view.video)
-        parent.removeView(view.picture)
+        view.reparentPlayerView(view)
 
         isPipLayout = false
       }
