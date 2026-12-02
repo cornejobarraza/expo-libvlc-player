@@ -10,6 +10,13 @@
 
 ### 💡 Others
 
+## 58.0.29 - 2026-12-02
+
+### 💡 Others
+
+- Bumped Expo dependency to 58.1.1
+- Toggling Picture-in-Picture (PiP) no longer initializes the player
+
 ## 58.0.28 - 2026-12-01
 
 ### 🛠 Breaking changes
