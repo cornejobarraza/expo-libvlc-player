@@ -443,9 +443,9 @@ class MediaPlayer(
 
         textureView.setTransform(matrix)
       }
-    }
 
-    MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
+      MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
+    }
   }
 
   fun withPlayer(
