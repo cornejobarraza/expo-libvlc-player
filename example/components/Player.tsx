@@ -34,10 +34,11 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
   const [buffering, setBuffering] = useState<boolean>(false);
   const [playing, setPlaying] = useState<boolean>(false);
   const [backgrounded, setBackgrounded] = useState<boolean>(false);
+  const [parsing, setParsing] = useBoolean(true);
+
   const [time, setTime] = useState<number>(PLAYER_DEFAULT_TIME);
   const [volume, setVolume] = useState<number>(PLAYER_MAX_VOLUME);
   const [metadata, setMetadata] = useState<Metadata | null>(null);
-  const [parsing, setParsing] = useBoolean(true);
 
   const playerRef = useRef<LibVlcPlayerViewRef>(null);
   const insets = useSafeAreaInsets();
@@ -102,12 +103,12 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
     },
   ];
 
+  const showPoster = (!playing && backgrounded) || time === PLAYER_DEFAULT_TIME;
+  const posterSource = typeof poster === "string" ? { uri: poster } : poster;
+
   const controls = useControls(fullscreen);
   const animation = controls.visible ? animations.enter : animations.exit;
   const controlsAnimation = fullscreen && animation;
-
-  const showPoster = (!playing && backgrounded) || time === PLAYER_DEFAULT_TIME;
-  const posterSource = typeof poster === "string" ? { uri: poster } : poster;
 
   return (
     <View style={[styles.player, fullscreen && styles.fullscreen]}>
@@ -326,7 +327,6 @@ const styles = StyleSheet.create({
     top: 24,
     left: 24,
     right: 24,
-    alignItems: "flex-start",
     zIndex: 9999,
   },
   controls: {
