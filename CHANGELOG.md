@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.30 - 2026-12-02
+
+### 🐛 Bug fixes
+
+- Fixed content fit regression on Android
+
 ## 58.0.29 - 2026-12-02
 
 ### 💡 Others
