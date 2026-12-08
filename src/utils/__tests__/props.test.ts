@@ -7,7 +7,7 @@ const PLAYER_PROPS = {
   options: ["--network-caching=1000"],
   slaves: [{ type: "audio", source: "https://example.com/audio.mp3" }],
   tracks: { audio: 1 },
-  delays: { subtitle: 1_000_000 },
+  delays: { subtitle: 1_000 },
   scale: 2,
   contentFit: "cover",
   rate: 1.5,

@@ -19,12 +19,15 @@ class LibVlcPlayerView: ExpoView {
   let onDialogCanceled = EventDispatcher()
   let onTimeChanged = EventDispatcher()
   let onPositionChanged = EventDispatcher()
+  let onSeekableChanged = EventDispatcher()
+  let onPausableChanged = EventDispatcher()
+  let onLengthChanged = EventDispatcher()
   let onESAdded = EventDispatcher()
   let onESDeleted = EventDispatcher()
   let onESSelected = EventDispatcher()
   let onRecordChanged = EventDispatcher()
   let onSnapshotTaken = EventDispatcher()
-  let onFirstPlay = EventDispatcher()
+  let onMetadataChanged = EventDispatcher()
   let onForeground = EventDispatcher()
   let onBackground = EventDispatcher()
   let onPictureInPictureStart = EventDispatcher()
@@ -279,7 +282,7 @@ class LibVlcPlayerView: ExpoView {
         mediaPlayer.position = value
         newTime = Int64(value * Double(player.getLength()))
       } else {
-        mediaPlayer.time = VLCTime(int: Int32(value))
+        mediaPlayer.time = VLCTime(number: NSNumber(value: value))
         newTime = Int64(value)
       }
 
@@ -287,7 +290,7 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  func seekBy(_ offset: Double, picture: Bool = false) {
+  func seekBy(_ offset: Int64, picture: Bool = false) {
     if let mediaPlayer {
       if picture {
         // AVKit skip workaround
@@ -302,7 +305,7 @@ class LibVlcPlayerView: ExpoView {
         }
       }
 
-      seek(Double(mediaPlayer.time.intValue) + offset)
+      seek(Double((mediaPlayer.time.value?.int64Value ?? 0) + offset))
     }
   }
 

@@ -36,6 +36,14 @@ class MediaPlayerDrawable: UIView {
     fatalError("init(coder:) has not been implemented")
   }
 
+  override func layoutSubviews() {
+    super.layoutSubviews()
+
+    for subview in subviews {
+      subview.frame = bounds
+    }
+  }
+
   func startPictureInPicture() throws {
     try maybeThrowPipException()
     pipController?.startPictureInPicture()
@@ -105,7 +113,7 @@ extension MediaPlayerDrawable: VLCPictureInPictureMediaControlling {
   }
 
   func seek(by offset: Int64, completion: (() -> Void)!) {
-    view?.seekBy(Double(offset), picture: true)
+    view?.seekBy(offset, picture: true)
     completion?()
   }
 

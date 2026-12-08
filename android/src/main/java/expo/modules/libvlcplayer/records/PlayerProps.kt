@@ -16,7 +16,7 @@ class PlayerProps(
   @Field val scale: Double = MediaPlayerConstants.DEFAULT_PLAYER_SCALE,
   @Field val contentFit: VideoContentFit = VideoContentFit.CONTAIN,
   @Field val rate: Double = MediaPlayerConstants.DEFAULT_PLAYER_RATE,
-  @Field val time: Int = MediaPlayerConstants.DEFAULT_PLAYER_TIME,
+  @Field val time: Long = MediaPlayerConstants.DEFAULT_PLAYER_TIME,
   @Field val volume: Int = MediaPlayerConstants.MAX_PLAYER_VOLUME,
   @Field val mute: Boolean = false,
   @Field val repeat: Boolean = false,

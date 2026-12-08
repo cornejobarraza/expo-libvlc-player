@@ -100,7 +100,7 @@ class LibVlcPlayerModule : Module() {
         Prop(
           "time",
           MediaPlayerConstants.DEFAULT_PLAYER_TIME,
-        ) { view: LibVlcPlayerView, time: Int ->
+        ) { view: LibVlcPlayerView, time: Long ->
           view.time = time
         }
 

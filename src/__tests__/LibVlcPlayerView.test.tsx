@@ -68,7 +68,7 @@ const PLAYER_PROPS = {
   options: ["--network-caching=1000"],
   slaves: [{ type: "audio", source: AUDIO_URL }],
   tracks: { audio: 1 },
-  delays: { subtitle: 1_000_000 },
+  delays: { subtitle: 1_000 },
   scale: 2,
   contentFit: "cover",
   rate: 1.5,
@@ -99,13 +99,31 @@ const REF_CALLS: { [K in keyof LibVlcPlayerViewRef]: Parameters<LibVlcPlayerView
 
 const MEDIA_TRACKS: MediaTracks = {
   audio: [
-    { id: -1, name: "Disable", channels: 0, language: "und", selected: false },
-    { id: 0, name: "Track 1 - [English]", channels: 2, language: "eng", selected: true },
-    { id: 1, name: "Track 2 - [Japanese]", channels: 6, language: "jpn", selected: false },
+    { id: -1, name: "Disable", language: "und", channels: 0, selected: false },
+    { id: 0, name: "Track 1 - [English]", language: "eng", channels: 2, selected: true },
+    { id: 1, name: "Track 2 - [Japanese]", language: "jpn", channels: 6, selected: false },
   ],
   video: [
-    { id: -1, name: "Disable", width: 0, height: 0, language: "und", selected: false },
-    { id: 0, name: "Track 1", width: 1920, height: 1080, language: "und", selected: true },
+    {
+      id: -1,
+      name: "Disable",
+      language: "und",
+      width: 0,
+      height: 0,
+      frameRate: 0,
+      bitrate: 0,
+      selected: false,
+    },
+    {
+      id: 0,
+      name: "Track 1",
+      language: "und",
+      width: 1920,
+      height: 1080,
+      frameRate: 30,
+      bitrate: 5_000,
+      selected: true,
+    },
   ],
   subtitle: [
     { id: -1, name: "Disable", language: "und", selected: true },
@@ -128,27 +146,32 @@ const EVENT_PAYLOADS = [
     },
   ],
   ["onDialogProgress", { value: 0.5 }],
-  ["onTimeChanged", { value: 1000 }],
+  ["onTimeChanged", { value: 1_000 }],
   ["onPositionChanged", { value: 0.5 }],
+  ["onSeekableChanged", { value: true }],
+  ["onPausableChanged", { value: true }],
+  ["onLengthChanged", { value: 634_000 }],
   ["onESAdded", MEDIA_TRACKS],
   ["onESDeleted", MEDIA_TRACKS],
   ["onESSelected", MEDIA_TRACKS],
   ["onRecordChanged", { path: "/records" }],
   ["onSnapshotTaken", { path: "/snapshots/1.png" }],
+  ["onMetadataChanged", { title: "Big Buck Bunny", artist: null, album: null, artworkURL: null }],
 ] as const;
 
 const NATIVE_EVENT_PROPS = { target: 1, timeStamp: 1234 };
 
-function createMediaInfo(width: number, height: number) {
-  return {
-    media: { length: 634_000, seekable: true, pausable: true },
-    video: { width, height, frameRate: 30, bitrate: 5_000 },
-    metadata: { title: "Big Buck Bunny", artist: null, album: null, artworkURL: null },
+function createTracksEvent(width: number, height: number, selected = true) {
+  const [disableTrack, videoTrack] = MEDIA_TRACKS.video;
+  const tracks = {
+    ...MEDIA_TRACKS,
+    video: [
+      { ...disableTrack!, selected: !selected },
+      { ...videoTrack!, width, height, selected },
+    ],
   };
-}
 
-function createFirstPlayEvent(width: number, height: number) {
-  return { nativeEvent: { ...NATIVE_EVENT_PROPS, ...createMediaInfo(width, height) } };
+  return { nativeEvent: { ...NATIVE_EVENT_PROPS, ...tracks } };
 }
 
 function getNativeProps(): LibVlcPlayerViewNativeProps {
@@ -241,55 +264,167 @@ describe("LibVlcPlayerView", () => {
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 16 / 9 });
     });
 
-    it("adopts the media ratio when aspectRatio is auto", async () => {
+    it("adopts the selected video track ratio when aspectRatio is auto", async () => {
       const { toJSON } = await render(
         <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
       );
 
       await act(async () => {
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(1280, 960));
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
       });
 
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
     });
 
-    it("applies the latest ratio when onFirstPlay fires again", async () => {
+    it.each(["onESAdded", "onESDeleted"] as const)("ignores %s for the ratio", async (name) => {
       const { toJSON } = await render(
         <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
       );
 
       await act(async () => {
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(400, 400));
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(1280, 960));
+        getNativeProps()[name]?.(createTracksEvent(1280, 960));
+      });
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 16 / 9 });
+    });
+
+    it("applies the latest ratio when the tracks change", async () => {
+      const { toJSON } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(400, 400));
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
       });
 
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
     });
 
-    it.each([
+    const INVALID_SIZES = [
       [0, 0],
       [1280, 0],
       [0, 720],
       [-1280, 720],
       [1280, -720],
-    ])("returns to the fallback ratio when the media reports %ix%i", async (width, height) => {
+    ];
+
+    it.each(INVALID_SIZES)(
+      "keeps the fallback ratio when the video track reports %ix%i",
+      async (width, height) => {
+        const { toJSON } = await render(
+          <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+        );
+
+        await act(async () => {
+          getNativeProps().onESSelected?.(createTracksEvent(width, height));
+        });
+
+        expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 16 / 9 });
+      }
+    );
+
+    it.each(INVALID_SIZES)(
+      "keeps the last ratio when the video track reports %ix%i",
+      async (width, height) => {
+        const { toJSON } = await render(
+          <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+        );
+
+        await act(async () => {
+          getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+          getNativeProps().onESSelected?.(createTracksEvent(width, height));
+        });
+
+        expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
+      }
+    );
+
+    it("keeps the last ratio when the video track is deselected", async () => {
       const { toJSON } = await render(
         <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
       );
 
       await act(async () => {
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(1280, 960));
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(width, height));
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960, false));
       });
 
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
+    });
+
+    it("keeps the last ratio when the source changes but the fallback ratio does not", async () => {
+      const { toJSON, rerender } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+      });
+
+      await rerender(
+        <LibVlcPlayerView source={VIDEO_URL} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
+    });
+
+    it("returns to the new fallback ratio when it changes", async () => {
+      const { toJSON, rerender } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+      });
+
+      await rerender(<LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio="21:9" />);
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 21 / 9 });
+    });
+
+    it("does not restore the last ratio when the fallback ratio changes back", async () => {
+      const { toJSON, rerender } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+      });
+
+      await rerender(<LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio="21:9" />);
+      await rerender(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 16 / 9 });
+    });
+
+    it("adopts the selected video track ratio after the fallback ratio changes", async () => {
+      const { toJSON, rerender } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(1280, 960));
+      });
+
+      await rerender(
+        <LibVlcPlayerView source={VIDEO_URL} aspectRatio="auto" fallbackRatio="21:9" />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.(createTracksEvent(400, 400));
+      });
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1 });
     });
 
     it("ignores the media ratio when aspectRatio is not auto", async () => {
       const { toJSON } = await render(<LibVlcPlayerView source={SOURCE} aspectRatio="4:3" />);
 
       await act(async () => {
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(1920, 1080));
+        getNativeProps().onESSelected?.(createTracksEvent(1920, 1080));
       });
 
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 4 / 3 });
@@ -451,18 +586,6 @@ describe("LibVlcPlayerView", () => {
       expect(listener).toHaveBeenCalledWith(payload);
     });
 
-    it("converts the native event for onFirstPlay", async () => {
-      const onFirstPlay = jest.fn();
-
-      await render(<LibVlcPlayerView source={SOURCE} onFirstPlay={onFirstPlay} />);
-
-      await act(async () => {
-        getNativeProps().onFirstPlay?.(createFirstPlayEvent(1920, 1080));
-      });
-
-      expect(onFirstPlay).toHaveBeenCalledWith(createMediaInfo(1920, 1080));
-    });
-
     it("does not throw when native events fire without listeners", async () => {
       await render(<LibVlcPlayerView source={SOURCE} />);
       const props = getNativeProps();
@@ -474,7 +597,6 @@ describe("LibVlcPlayerView", () => {
               nativeEvent: { ...NATIVE_EVENT_PROPS, ...payload },
             });
           }
-          props.onFirstPlay?.(createFirstPlayEvent(1, 1));
         }).not.toThrow();
       });
     });

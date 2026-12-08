@@ -28,11 +28,11 @@ export interface Tracks {
 
 export interface Delays {
   /**
-   * Value in microseconds
+   * Value in milliseconds
    */
   audio?: number;
   /**
-   * Value in microseconds
+   * Value in milliseconds
    */
   subtitle?: number;
 }
@@ -86,26 +86,46 @@ export interface Time {
   value: number;
 }
 
+export interface Seekable {
+  value: boolean;
+}
+
+export interface Pausable {
+  value: boolean;
+}
+
+export interface Length {
+  /**
+   * Value in milliseconds
+   */
+  value: number;
+}
+
 export interface AudioTrack {
   id: number;
   name: string;
-  channels: number;
   /**
    * Language code or `"und"` when undetermined
    */
   language: string;
+  channels: number;
   selected: boolean;
 }
 
 export interface VideoTrack {
   id: number;
   name: string;
-  width: number;
-  height: number;
   /**
    * Language code or `"und"` when undetermined
    */
   language: string;
+  width: number;
+  height: number;
+  frameRate: number;
+  /**
+   * Value in kilobits per second
+   */
+  bitrate: number;
   selected: boolean;
 }
 
@@ -137,31 +157,6 @@ export interface Snapshot {
    * Path of the file
    */
   path: string;
-}
-
-export interface Media {
-  /**
-   * Value in milliseconds
-   */
-  length: number;
-  seekable: boolean;
-  pausable: boolean;
-}
-
-export interface Video {
-  width: number;
-  height: number;
-  frameRate: number;
-  /**
-   * Value in kilobits per second
-   */
-  bitrate: number;
-}
-
-export interface MediaInfo {
-  media: Media;
-  video: Video;
-  metadata: Metadata;
 }
 
 type AspectRatioProps =
@@ -351,7 +346,7 @@ export interface PlayerProps {
    */
   tracks?: Tracks;
   /**
-   * Sets the player audio and subtitle delays in microseconds
+   * Sets the player audio and subtitle delays in milliseconds
    *
    * @example
    *
@@ -359,8 +354,8 @@ export interface PlayerProps {
    * <LibVlcPlayerView
    *   {...props}
    *   delays={{
-   *     audio: 500_000,
-   *     subtitle: 1_000_000,
+   *     audio: 500,
+   *     subtitle: 1_000,
    *   }}
    * />
    * ```
@@ -496,6 +491,18 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onPositionChanged?: (event: Position) => void;
     /**
+     * Called after the `SeekableChanged` player event
+     */
+    onSeekableChanged?: (event: Seekable) => void;
+    /**
+     * Called after the `PausableChanged` player event
+     */
+    onPausableChanged?: (event: Pausable) => void;
+    /**
+     * Called after the `LengthChanged` player event
+     */
+    onLengthChanged?: (event: Length) => void;
+    /**
      * Called after the `ESAdded` player event
      */
     onESAdded?: (event: MediaTracks) => void;
@@ -516,9 +523,9 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onSnapshotTaken?: (event: Snapshot) => void;
     /**
-     * Called after the player first playing event
+     * Called after the media metadata changes
      */
-    onFirstPlay?: (event: MediaInfo) => void;
+    onMetadataChanged?: (event: Metadata) => void;
     /**
      * Called after the player enters the foreground
      */
@@ -574,12 +581,15 @@ export type LibVlcPlayerViewNativeProps = ViewProps &
     onDialogCanceled?: () => void;
     onTimeChanged?: (event: NativeEvent<Time>) => void;
     onPositionChanged?: (event: NativeEvent<Position>) => void;
+    onSeekableChanged?: (event: NativeEvent<Seekable>) => void;
+    onPausableChanged?: (event: NativeEvent<Pausable>) => void;
+    onLengthChanged?: (event: NativeEvent<Length>) => void;
     onESAdded?: (event: NativeEvent<MediaTracks>) => void;
     onESDeleted?: (event: NativeEvent<MediaTracks>) => void;
     onESSelected?: (event: NativeEvent<MediaTracks>) => void;
     onRecordChanged?: (event: NativeEvent<Recording>) => void;
     onSnapshotTaken?: (event: NativeEvent<Snapshot>) => void;
-    onFirstPlay?: (event: NativeEvent<MediaInfo>) => void;
+    onMetadataChanged?: (event: NativeEvent<Metadata>) => void;
     onForeground?: () => void;
     onBackground?: () => void;
     onPictureInPictureStart?: () => void;

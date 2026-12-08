@@ -138,7 +138,7 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 | `options`          | Sets the options to initialize the player with. See the [VideoLAN Wiki](https://wiki.videolan.org/VLC_command-line_help/) for more | `[]`        |
 | `slaves`           | Sets the player audio and subtitle slaves. See [`Slave`](#slave) for more                                                          | `[]`        |
 | `tracks`           | Sets the player audio, video, and subtitle tracks. See [`Tracks`](#tracks) for more                                                | `undefined` |
-| `delays`           | Sets the player audio and subtitle delays in microseconds. See [`Delays`](#delays) for more                                        | `undefined` |
+| `delays`           | Sets the player audio and subtitle delays in milliseconds. See [`Delays`](#delays) for more                                        | `undefined` |
 | `scale`            | Sets the player scaling factor                                                                                                     | `0`         |
 | `aspectRatio`      | Sets the container aspect ratio. Fallback ratio is required when auto                                                              | `undefined` |
 | `fallbackRatio`    | Sets the fallback aspect ratio                                                                                                     | `undefined` |
@@ -168,12 +168,15 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 | `onDialogCanceled`        | Called after a dialog is canceled                            |                               |
 | `onTimeChanged`           | Called after the `TimeChanged` player event                  | [`Time`](#time)               |
 | `onPositionChanged`       | Called after the `PositionChanged` player event              | [`Position`](#position)       |
+| `onSeekableChanged`       | Called after the `SeekableChanged` player event              | [`Seekable`](#seekable)       |
+| `onPausableChanged`       | Called after the `PausableChanged` player event              | [`Pausable`](#pausable)       |
+| `onLengthChanged`         | Called after the `LengthChanged` player event                | [`Length`](#length)           |
 | `onESAdded`               | Called after the `ESAdded` player event                      | [`MediaTracks`](#mediatracks) |
 | `onESDeleted`             | Called after the `ESDeleted` player event                    | [`MediaTracks`](#mediatracks) |
 | `onESSelected`            | Called after the `ESSelected` player event                   | [`MediaTracks`](#mediatracks) |
 | `onRecordChanged`         | Called after the `RecordChanged` player event                | [`Recording`](#recording)     |
 | `onSnapshotTaken`         | Called after a media snapshot is taken                       | [`Snapshot`](#snapshot)       |
-| `onFirstPlay`             | Called after the player first playing event                  | [`MediaInfo`](#mediainfo)     |
+| `onMetadataChanged`       | Called after the media metadata changes                      | [`Metadata`](#metadata)       |
 | `onForeground`            | Called after the player enters the foreground                |                               |
 | `onBackground`            | Called after the player enters the background                |                               |
 | `onPictureInPictureStart` | Called after the player enters Picture-in-Picture (PiP) mode |                               |
@@ -325,14 +328,38 @@ interface Time {
 }
 ```
 
+#### `Seekable`
+
+```ts
+interface Seekable {
+  value: boolean;
+}
+```
+
+#### `Pausable`
+
+```ts
+interface Pausable {
+  value: boolean;
+}
+```
+
+#### `Length`
+
+```ts
+interface Length {
+  value: number;
+}
+```
+
 #### `AudioTrack`
 
 ```ts
 interface AudioTrack {
   id: number;
   name: string;
-  channels: number;
   language: string;
+  channels: number;
   selected: boolean;
 }
 ```
@@ -343,9 +370,11 @@ interface AudioTrack {
 interface VideoTrack {
   id: number;
   name: string;
+  language: string;
   width: number;
   height: number;
-  language: string;
+  frameRate: number;
+  bitrate: number;
   selected: boolean;
 }
 ```
@@ -384,37 +413,6 @@ interface Recording {
 ```ts
 interface Snapshot {
   path: string;
-}
-```
-
-#### `Media`
-
-```ts
-interface Media {
-  length: number;
-  seekable: boolean;
-  pausable: boolean;
-}
-```
-
-#### `Video`
-
-```ts
-interface Video {
-  width: number;
-  height: number;
-  frameRate: number;
-  bitrate: number;
-}
-```
-
-#### `MediaInfo`
-
-```ts
-interface MediaInfo {
-  media: Media;
-  video: Video;
-  metadata: Metadata;
 }
 ```
 

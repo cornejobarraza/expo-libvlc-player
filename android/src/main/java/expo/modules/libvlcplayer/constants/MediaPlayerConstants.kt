@@ -16,12 +16,15 @@ object MediaPlayerConstants {
       "onDialogCanceled",
       "onTimeChanged",
       "onPositionChanged",
+      "onSeekableChanged",
+      "onPausableChanged",
+      "onLengthChanged",
       "onESAdded",
       "onESDeleted",
       "onESSelected",
       "onRecordChanged",
       "onSnapshotTaken",
-      "onFirstPlay",
+      "onMetadataChanged",
       "onForeground",
       "onBackground",
       "onPictureInPictureStart",
@@ -32,7 +35,7 @@ object MediaPlayerConstants {
 
   const val DEFAULT_PLAYER_SCALE: Double = 0.0
   const val DEFAULT_PLAYER_RATE: Double = 1.0
-  const val DEFAULT_PLAYER_TIME: Int = 0
+  const val DEFAULT_PLAYER_TIME: Long = 0L
   const val MIN_PLAYER_VOLUME: Int = 0
   const val MAX_PLAYER_VOLUME: Int = 100
   const val SEEK_STEP_MS: Long = 10_000L
@@ -67,7 +70,6 @@ object MediaPlayerConstants {
 
   const val PIP_ACTION_PREFIX: String = "pip_action"
 
-  const val EXP_DELAY_MULTIPLIER: Double = 2.0
-  const val RETRY_DELAY_MS: Double = 300.0
-  const val MAX_RETRY_COUNT: Int = 2
+  const val RETRY_INTERVAL_MS: Long = 500L
+  const val MAX_RETRY_COUNT: Int = 3
 }

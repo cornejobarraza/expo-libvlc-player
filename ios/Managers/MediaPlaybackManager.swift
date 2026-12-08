@@ -48,7 +48,7 @@ class MediaPlaybackManager {
   }
 
   func isPlaybackView(_ view: LibVlcPlayerView) -> Bool {
-    sessionView === view
+    sessionView == view
   }
 
   func refreshPlaybackView(_ view: LibVlcPlayerView) {
@@ -63,12 +63,16 @@ class MediaPlaybackManager {
     DispatchQueue.main.async { [weak self, weak view] in
       guard let self, let view else { return }
 
-      if sessionView === view, !isEligible(view) {
+      if sessionView == view, !isEligible(view) {
         release()
       } else {
         refreshSession(view)
       }
     }
+  }
+
+  func updatePlaybackSource(_ view: LibVlcPlayerView) {
+    ifSessionView(view) { manager in manager.updatePlaybackMetadata() }
   }
 
   func updatePlaybackMetadata(_ view: LibVlcPlayerView) {
@@ -92,7 +96,7 @@ class MediaPlaybackManager {
     _ body: @escaping (MediaPlaybackManager) -> Void
   ) {
     DispatchQueue.main.async { [weak self, weak view] in
-      guard let self, let view, sessionView === view else { return }
+      guard let self, let view, sessionView == view else { return }
 
       body(self)
     }
@@ -107,15 +111,15 @@ class MediaPlaybackManager {
   }
 
   private func refreshSession(_ view: LibVlcPlayerView) {
-    if sessionView !== view, canClaimSession(view) {
+    if sessionView != view, canClaimSession(view) {
       setSessionView(view)
-    } else if sessionView === view, view.mediaPlayer?.isPlaying != true,
+    } else if sessionView == view, view.mediaPlayer?.isPlaying != true,
               let nextView = findPlayingView(excluding: view)
     {
       setSessionView(nextView)
     }
 
-    if sessionView === view {
+    if sessionView == view {
       setPlaybackState()
     }
   }
@@ -144,7 +148,7 @@ class MediaPlaybackManager {
 
   private func findPlayingView(excluding excludedView: LibVlcPlayerView) -> LibVlcPlayerView? {
     MediaPlayerManager.shared.expoViews.allObjects.first { view in
-      view !== excludedView && isEligible(view) && view.mediaPlayer?.isPlaying == true
+      view != excludedView && isEligible(view) && view.mediaPlayer?.isPlaying == true
     }
   }
 
@@ -189,7 +193,7 @@ class MediaPlaybackManager {
   ) {
     let isStopped = player.state == .stopped
     let isSeekable = player.isSeekable
-    let position = !isStopped ? time ?? Int64(player.time.intValue) : 0
+    let position = !isStopped ? time ?? player.time.value?.int64Value ?? 0 : 0
     let speed = Double(rate ?? player.rate)
 
     info[MPNowPlayingInfoPropertyElapsedPlaybackTime] = Double(max(position, 0)) / 1_000
@@ -246,7 +250,7 @@ class MediaPlaybackManager {
       view.seek(event.positionTime * 1_000)
     }
 
-    let seekStep = MediaPlayerConstants.seekStep
+    let seekStep = Double(MediaPlayerConstants.seekStepMs) / 1_000
     let skipCommands = [
       (commandCenter.skipForwardCommand, 1.0),
       (commandCenter.skipBackwardCommand, -1.0),
@@ -258,7 +262,7 @@ class MediaPlaybackManager {
       addTarget(command) { view, _, event in
         let interval = (event as? MPSkipIntervalCommandEvent)?.interval ?? seekStep
 
-        view.seekBy(direction * interval * 1_000)
+        view.seekBy(Int64(direction * interval * 1_000))
       }
     }
   }
@@ -293,7 +297,8 @@ class MediaPlaybackManager {
     let scheme = uri.scheme?.lowercased()
 
     if scheme == "http" || scheme == "https" {
-      let request = URLRequest(url: uri, timeoutInterval: MediaPlayerConstants.artworkTimeout)
+      let timeout = Double(MediaPlayerConstants.artworkTimeoutMs) / 1_000
+      let request = URLRequest(url: uri, timeoutInterval: timeout)
 
       artworkTask = URLSession.shared.dataTask(with: request) { [weak self] data, _, error in
         if (error as? URLError)?.code != .cancelled {

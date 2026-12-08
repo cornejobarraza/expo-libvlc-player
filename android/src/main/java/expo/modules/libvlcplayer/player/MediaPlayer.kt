@@ -12,13 +12,10 @@ import expo.modules.libvlcplayer.enums.VideoContentFit
 import expo.modules.libvlcplayer.managers.MediaPlayerManager
 import expo.modules.libvlcplayer.records.AudioTrack
 import expo.modules.libvlcplayer.records.Dialog
-import expo.modules.libvlcplayer.records.Media
-import expo.modules.libvlcplayer.records.MediaInfo
 import expo.modules.libvlcplayer.records.MediaTracks
 import expo.modules.libvlcplayer.records.Metadata
 import expo.modules.libvlcplayer.records.Slave
 import expo.modules.libvlcplayer.records.SubtitleTrack
-import expo.modules.libvlcplayer.records.Video
 import expo.modules.libvlcplayer.records.VideoTrack
 import expo.modules.libvlcplayer.utils.SurfaceTextureKeeper
 import kotlinx.coroutines.CoroutineDispatcher
@@ -57,7 +54,6 @@ class MediaPlayer(
       field = value
     }
 
-  var canPause: Boolean = false
   var userStop: Boolean = false
   var firstPlay: Boolean = false
   var shouldInit: Boolean = false
@@ -65,18 +61,12 @@ class MediaPlayer(
 
   val hasVideoSize: Boolean
     get() {
-      val video = getVideo()
+      val video = getVideoTrack() ?: return false
       return video.width > 0 && video.height > 0
     }
 
   val hasVideoTrack: Boolean
     get() = mediaPlayer?.getSelectedTrack(IMedia.Track.Type.Video) != null
-
-  val hasMediaLength: Boolean
-    get() {
-      val length = mediaPlayer?.getLength() ?: 0
-      return length > 0
-    }
 
   val hasMediaVolume: Boolean
     get() {
@@ -100,10 +90,8 @@ class MediaPlayer(
   private fun createPlayer() {
     libVlc = LibVLC(context, view.options)
     setDialogCallbacks()
-
     mediaPlayer = VLCMediaPlayer(libVlc!!)
     setPlayerListener()
-
     libVlcDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     val source = view.source
@@ -116,17 +104,17 @@ class MediaPlayer(
     }
 
     val media = createMedia(libVlc!!, source!!)
+    setMediaListener(media)
     if (!view.autoplay) media.addOption(":start-paused")
     mediaPlayer!!.setMedia(media)
     media.release()
     addPlayerSlaves(view.slaves)
     mediaPlayer!!.play()
+    attachPlayer()
 
     firstPlay = true
     shouldInit = false
     shouldInitTime = true
-
-    attachPlayer()
   }
 
   private fun createMedia(
@@ -230,7 +218,6 @@ class MediaPlayer(
     vlcDialog = null
     libVlcDispatcher = null
     sourceFd = null
-    canPause = false
     userStop = false
     firstPlay = false
     shouldInit = false
@@ -330,11 +317,11 @@ class MediaPlayer(
           if (shouldInitTime) {
             view.time
           } else {
-            0
+            0L
           }
         player.setScale(view.scale.toFloat())
         player.setRate(view.rate.toFloat())
-        if (initialTime > 0) player.setTime(initialTime.toLong())
+        if (initialTime > 0) player.setTime(initialTime)
 
         // Negative volume workaround
         retryUntil {
@@ -343,9 +330,17 @@ class MediaPlayer(
           return@retryUntil false
         }
 
+        retryUntil {
+          if (hasMediaVolume) {
+            MediaPlayerManager.audioFocusManager.updateAudioFocus()
+          }
+
+          return@retryUntil hasMediaVolume
+        }
+
         MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(
           view,
-          time = initialTime.toLong().takeIf { time -> time > 0 },
+          time = initialTime.takeIf { time -> time > 0 },
           rate = view.rate.toFloat(),
         )
 
@@ -385,8 +380,8 @@ class MediaPlayer(
       val audioDelay = view.delays?.audio
       val spuDelay = view.delays?.subtitle
 
-      audioDelay?.let { delay -> player.setAudioDelay(delay) }
-      spuDelay?.let { delay -> player.setSpuDelay(delay) }
+      audioDelay?.let { delay -> player.setAudioDelay(delay * 1_000) }
+      spuDelay?.let { delay -> player.setSpuDelay(delay * 1_000) }
     }
   }
 
@@ -395,9 +390,9 @@ class MediaPlayer(
       getTextureView(video)?.let { textureView ->
         val matrix = Matrix()
 
-        val video = getVideo()
+        val video = getVideoTrack()?.takeIf { track -> track.width > 0 && track.height > 0 }
 
-        if (hasVideoSize) {
+        if (video != null) {
           val viewWidth = textureView.width.toFloat()
           val viewHeight = textureView.height.toFloat()
 
@@ -499,51 +494,8 @@ class MediaPlayer(
     MediaPlayerManager.pictureInPictureManager.layoutForPipExit(view)
   }
 
-  fun getMediaInfo(): MediaInfo {
-    val media = getMedia()
-    val video = getVideo()
-    val metadata = getMetadata()
-
-    return MediaInfo(
-      media = media,
-      video = video,
-      metadata = metadata,
-    )
-  }
-
-  private fun getMedia(): Media {
-    val length = (mediaPlayer?.getLength() ?: 0).toInt()
-    val seekable = mediaPlayer?.isSeekable() ?: false
-    val pausable = canPause
-
-    return Media(
-      length = length,
-      seekable = seekable,
-      pausable = pausable,
-    )
-  }
-
-  fun getVideo(): Video {
-    val video =
-      mediaPlayer?.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack ?: return Video()
-
-    val width = video.width
-    val height = video.height
-    val frameRate =
-      if (video.frameRateDen != 0) {
-        (video.frameRateNum.toDouble() / video.frameRateDen.toDouble()).frameRound()
-      } else {
-        0.0
-      }
-    val bitrate = video.bitrate / MediaPlayerConstants.BITS_PER_KILOBIT
-
-    return Video(
-      width = width,
-      height = height,
-      frameRate = frameRate,
-      bitrate = bitrate,
-    )
-  }
+  fun getVideoTrack(): IMedia.VideoTrack? =
+    mediaPlayer?.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack
 
   fun getMetadata(): Metadata {
     val media = mediaPlayer?.getMedia() ?: return Metadata()
@@ -578,8 +530,8 @@ class MediaPlayer(
           AudioTrack(
             id = index,
             name = track.name,
-            channels = channels,
             language = language,
+            channels = channels,
             selected = track.selected,
           )
         } ?: emptyList()
@@ -591,14 +543,23 @@ class MediaPlayer(
           val video = track as? IMedia.VideoTrack
           val width = video?.width ?: 0
           val height = video?.height ?: 0
+          val frameRate =
+            if (video != null && video.frameRateDen != 0) {
+              (video.frameRateNum.toDouble() / video.frameRateDen.toDouble()).frameRound()
+            } else {
+              0.0
+            }
+          val bitrate = track.bitrate / MediaPlayerConstants.BITS_PER_KILOBIT
           val language = track.language ?: MediaPlayerConstants.UNDETERMINED_LANGUAGE
 
           VideoTrack(
             id = index,
             name = track.name,
+            language = language,
             width = width,
             height = height,
-            language = language,
+            frameRate = frameRate,
+            bitrate = bitrate,
             selected = track.selected,
           )
         } ?: emptyList()
@@ -650,20 +611,17 @@ class MediaPlayer(
   fun retryUntil(
     maxRetries: Int = MediaPlayerConstants.MAX_RETRY_COUNT,
     retry: Int = 0,
-    delay: Double = MediaPlayerConstants.RETRY_DELAY_MS,
     block: (isLastAttempt: Boolean) -> Boolean,
   ) {
-    val isLastAttempt = retry > maxRetries
+    val isLastAttempt = retry >= maxRetries
     val isDone = block(isLastAttempt)
 
     if (!isDone && !isLastAttempt) {
-      val wait = if (retry > 0) delay else 0.0
-      val nextDelay = if (retry > 0) delay * MediaPlayerConstants.EXP_DELAY_MULTIPLIER else delay
-      val postDelay = wait.toLong()
+      val wait = if (retry > 0) MediaPlayerConstants.RETRY_INTERVAL_MS else 0L
 
       view.postDelayed({
-        retryUntil(maxRetries, retry + 1, nextDelay, block)
-      }, postDelay)
+        retryUntil(maxRetries, retry + 1, block)
+      }, wait)
     }
   }
 }
@@ -692,32 +650,6 @@ private fun MediaPlayer.setPlayerListener() {
                 setupPlayer()
                 setPlayerTracks()
                 setPlayerDelays()
-
-                retryUntil { isLastAttempt ->
-                  if (hasMediaLength || isLastAttempt) {
-                    view.onFirstPlay(getMediaInfo())
-
-                    MediaPlayerManager.mediaPlaybackManager.updatePlaybackMetadata(view)
-                  }
-
-                  return@retryUntil hasMediaLength
-                }
-
-                retryUntil {
-                  if (hasMediaVolume) {
-                    MediaPlayerManager.audioFocusManager.updateAudioFocus()
-                  }
-
-                  return@retryUntil hasMediaVolume
-                }
-
-                retryUntil {
-                  if (hasVideoSize) {
-                    setContentFit()
-                  }
-
-                  return@retryUntil hasVideoSize
-                }
 
                 firstPlay = false
               }
@@ -770,6 +702,19 @@ private fun MediaPlayer.setPlayerListener() {
             view.onPositionChanged(mapOf("value" to player.getPosition()))
           }
 
+          Event.SeekableChanged -> {
+            view.onSeekableChanged(mapOf("value" to event.getSeekable()))
+          }
+
+          Event.PausableChanged -> {
+            view.onPausableChanged(mapOf("value" to event.getPausable()))
+          }
+
+          Event.LengthChanged -> {
+            view.onLengthChanged(mapOf("value" to event.getLengthChanged()))
+            MediaPlayerManager.mediaPlaybackManager.updatePlaybackMetadata(view)
+          }
+
           Event.ESAdded -> {
             view.onESAdded(getMediaTracks())
           }
@@ -780,14 +725,11 @@ private fun MediaPlayer.setPlayerListener() {
 
           Event.ESSelected -> {
             if (event.getEsChangedType() == IMedia.Track.Type.Video) {
+              setContentFit()
               MediaPlayerManager.keepAwakeManager.toggleKeepAwake(view)
             }
 
             view.onESSelected(getMediaTracks())
-          }
-
-          Event.PausableChanged -> {
-            canPause = event.getPausable()
           }
 
           Event.RecordChanged -> {
@@ -797,6 +739,19 @@ private fun MediaPlayer.setPlayerListener() {
       },
     )
   }
+}
+
+private fun MediaPlayer.setMediaListener(media: VLCMedia) {
+  media.setEventListener(
+    IMedia.EventListener { event ->
+      when (event.type) {
+        IMedia.Event.MetaChanged -> {
+          view.onMetadataChanged(getMetadata())
+          MediaPlayerManager.mediaPlaybackManager.updatePlaybackMetadata(view)
+        }
+      }
+    },
+  )
 }
 
 private fun MediaPlayer.setDialogCallbacks() {

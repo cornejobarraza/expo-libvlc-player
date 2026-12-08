@@ -17,8 +17,6 @@ import expo.modules.libvlcplayer.managers.MediaPlayerManager
 import expo.modules.libvlcplayer.player.MediaPlayer
 import expo.modules.libvlcplayer.records.Delays
 import expo.modules.libvlcplayer.records.Dialog
-import expo.modules.libvlcplayer.records.Media
-import expo.modules.libvlcplayer.records.MediaInfo
 import expo.modules.libvlcplayer.records.MediaTracks
 import expo.modules.libvlcplayer.records.Metadata
 import expo.modules.libvlcplayer.records.PlayerProps
@@ -59,12 +57,15 @@ class LibVlcPlayerView(
   val onDialogCanceled by EventDispatcher<Unit>()
   val onTimeChanged by EventDispatcher()
   val onPositionChanged by EventDispatcher()
+  val onSeekableChanged by EventDispatcher()
+  val onPausableChanged by EventDispatcher()
+  val onLengthChanged by EventDispatcher()
   val onESAdded by EventDispatcher<MediaTracks>()
   val onESDeleted by EventDispatcher<MediaTracks>()
   val onESSelected by EventDispatcher<MediaTracks>()
   val onRecordChanged by EventDispatcher<NullableMap>()
   val onSnapshotTaken by EventDispatcher()
-  val onFirstPlay by EventDispatcher<MediaInfo>()
+  val onMetadataChanged by EventDispatcher<Metadata>()
   val onForeground by EventDispatcher<Unit>()
   val onBackground by EventDispatcher<Unit>()
   val onPictureInPictureStart by EventDispatcher<Unit>()
@@ -149,7 +150,7 @@ class LibVlcPlayerView(
       MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(this, rate = newRate)
     }
 
-  var time: Int = MediaPlayerConstants.DEFAULT_PLAYER_TIME
+  var time: Long = MediaPlayerConstants.DEFAULT_PLAYER_TIME
 
   var volume: Int = MediaPlayerConstants.MAX_PLAYER_VOLUME
     set(value) {
@@ -359,7 +360,7 @@ class LibVlcPlayerView(
       if (!player.hasVideoSize) throw Exception()
 
       val texture = getTextureView(video)
-      val track = player.getVideo()
+      val track = player.getVideoTrack() ?: throw Exception()
 
       val surface = Surface(texture?.surfaceTexture)
       val bitmap = Bitmap.createBitmap(track.width, track.height, Bitmap.Config.ARGB_8888)

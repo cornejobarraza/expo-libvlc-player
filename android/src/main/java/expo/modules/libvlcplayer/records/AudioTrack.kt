@@ -8,8 +8,8 @@ import java.io.Serializable
 class AudioTrack(
   @Field val id: Int = 0,
   @Field val name: String = "",
-  @Field val channels: Int = 0,
   @Field val language: String = MediaPlayerConstants.UNDETERMINED_LANGUAGE,
+  @Field val channels: Int = 0,
   @Field val selected: Boolean = false,
 ) : Record,
   Serializable

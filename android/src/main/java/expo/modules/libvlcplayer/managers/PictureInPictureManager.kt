@@ -115,8 +115,7 @@ class PictureInPictureManager(
   private fun canClaimPipView(view: LibVlcPlayerView): Boolean =
     view.pictureInPicture &&
       view.mediaPlayer?.isPlaying() == true &&
-      mediaPlayer?.isPlaying() != true &&
-      !isInPictureInPictureMode
+      mediaPlayer?.isPlaying() != true
 
   @RequiresApi(Build.VERSION_CODES.O)
   private fun getRemoteActions(): Map<MediaAction, RemoteAction> =

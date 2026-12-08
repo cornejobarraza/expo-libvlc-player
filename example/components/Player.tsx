@@ -1,4 +1,9 @@
-import { LibVlcPlayerView, type LibVlcPlayerViewRef, type Metadata } from "expo-libvlc-player";
+import {
+  LibVlcPlayerView,
+  type LibVlcPlayerViewRef,
+  type Metadata,
+  type VideoTrack,
+} from "expo-libvlc-player";
 import { Fragment, useRef, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
@@ -38,6 +43,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
 
   const [time, setTime] = useState<number>(PLAYER_DEFAULT_TIME);
   const [volume, setVolume] = useState<number>(PLAYER_MAX_VOLUME);
+  const [video, setVideo] = useState<VideoTrack | null>(null);
   const [metadata, setMetadata] = useState<Metadata | null>(null);
 
   const playerRef = useRef<LibVlcPlayerViewRef>(null);
@@ -103,7 +109,10 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
     },
   ];
 
-  const showPoster = (!playing && backgrounded) || time === PLAYER_DEFAULT_TIME;
+  const hasVideo = video != null && video.width > 0 && video.height > 0;
+  const hasBackgroundPause = !playing && backgrounded;
+  const hasDefaultTime = time === PLAYER_DEFAULT_TIME;
+  const showPoster = !hasVideo || hasBackgroundPause || hasDefaultTime;
   const posterSource = typeof poster === "string" ? { uri: poster } : poster;
 
   const controls = useControls(fullscreen);
@@ -165,6 +174,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           }}
           onPlaying={() => {
             setPlaying(true);
+            setParsing(false);
           }}
           onPaused={() => {
             setPlaying(false);
@@ -181,9 +191,12 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           onTimeChanged={({ value }) => {
             setTime(value);
           }}
-          onFirstPlay={({ metadata }) => {
+          onESSelected={({ video }) => {
+            const videoTrack = video.find((track) => track.selected);
+            setVideo(videoTrack ?? null);
+          }}
+          onMetadataChanged={(metadata) => {
             setMetadata(metadata);
-            setParsing(false);
           }}
           onBackground={() => {
             setBackgrounded(true);
@@ -191,21 +204,20 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
         />
       </View>
       {fullscreen && (
-        <Pressable style={styles.surface} onPress={controls.toggle} testID="surface">
-          <Animated.View style={[styles.scrim, controlsAnimation]} pointerEvents="none" />
-        </Pressable>
-      )}
-      {fullscreen && (
-        <Animated.View
-          style={[
-            styles.heading,
-            { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
-            controlsAnimation,
-            !controls.visible && animations.raised,
-          ]}
-          pointerEvents="none">
-          {header}
-        </Animated.View>
+        <Fragment>
+          <Pressable style={styles.surface} onPress={controls.toggle} testID="surface">
+            <Animated.View style={[styles.scrim, controlsAnimation]} />
+          </Pressable>
+          <Animated.View
+            style={[
+              styles.heading,
+              { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
+              controlsAnimation,
+              !controls.visible && animations.raised,
+            ]}>
+            {header}
+          </Animated.View>
+        </Fragment>
       )}
       <View
         key={fullscreen ? "overlay" : "inline"}
@@ -213,22 +225,16 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           styles.controls,
           fullscreen && styles.overlay,
           fullscreen && { paddingBottom: insets.bottom },
+          !controls.visible && styles.disabled,
         ]}
-        pointerEvents={controls.visible ? "box-none" : "none"}>
+        onTouchStart={controls.show}>
         {/* eslint-disable-next-line react-hooks/refs */}
         {playerControls.map(({ name, onPress }) => (
           <Animated.View
             key={name}
             style={[controlsAnimation, !controls.visible && animations.lowered]}>
             {!parsing ? (
-              <Control
-                name={name}
-                translucent={fullscreen}
-                onPress={() => {
-                  onPress?.();
-                  controls.show();
-                }}
-              />
+              <Control name={name} translucent={fullscreen} onPress={onPress} />
             ) : (
               <Control.Loading />
             )}
@@ -319,11 +325,13 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
+    pointerEvents: "none",
     backgroundImage:
       "linear-gradient(to top, rgba(0, 0, 0, 0.6), transparent 40%, transparent 70%, rgba(0, 0, 0, 0.6))",
   },
   heading: {
     position: "absolute",
+    pointerEvents: "none",
     top: 24,
     left: 24,
     right: 24,
@@ -331,6 +339,7 @@ const styles = StyleSheet.create({
   },
   controls: {
     flexDirection: "row",
+    pointerEvents: "box-none",
     justifyContent: "center",
     alignItems: "center",
     gap: 16,
@@ -340,5 +349,8 @@ const styles = StyleSheet.create({
     bottom: 24,
     alignItems: "flex-end",
     zIndex: 9999,
+  },
+  disabled: {
+    pointerEvents: "none",
   },
 });

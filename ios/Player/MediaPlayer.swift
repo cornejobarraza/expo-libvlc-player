@@ -14,23 +14,20 @@ class MediaPlayer: NSObject {
   private var vlcDialog: VLCDialog?
 
   private var pLength: Int64?
+  private var pSeekable: Bool?
+  private var pPausable: Bool?
   var userStop: Bool = false
   private var firstPlay: Bool = false
   var shouldInit: Bool = false
   private var shouldInitTime: Bool = false
 
   var hasVideoSize: Bool {
-    let video = getVideo()
+    guard let video = getVideoTrack()?.video else { return false }
     return video.width > 0 && video.height > 0
   }
 
   var hasVideoTrack: Bool {
     mediaPlayer?.videoTracks.contains { track in track.isSelected } == true
-  }
-
-  private var hasMediaLength: Bool {
-    let length = getLength()
-    return length > 0
   }
 
   private var hasMediaVolume: Bool {
@@ -51,7 +48,7 @@ class MediaPlayer: NSObject {
     if view.source != nil {
       destroyPlayer()
       createPlayer()
-      MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
+      MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackSource(view)
     } else {
       view.destroyPlayer()
     }
@@ -62,7 +59,7 @@ class MediaPlayer: NSObject {
     mediaPlayer = VLCMediaPlayer(library: library!)
     mediaPlayer!.drawable = video
     mediaPlayer!.delegate = self
-
+    addPlayerObserver()
     vlcDialogProvider = VLCDialogProvider(
       library: library!,
       customUI: MediaPlayerConstants.dialogCustomUI
@@ -75,17 +72,16 @@ class MediaPlayer: NSObject {
     }
 
     let media = VLCMedia(url: url)
+    media!.delegate = self
     if !view.autoplay { media!.addOption(":start-paused") }
     mediaPlayer!.media = media
     addPlayerSlaves(view.slaves)
     mediaPlayer!.play()
+    attachPlayer()
 
     firstPlay = true
     shouldInit = false
     shouldInitTime = true
-
-    view.subviews.forEach { subview in subview.removeFromSuperview() }
-    view.addSubview(video)
   }
 
   func addPlayerSlaves(_ slaves: [Slave]) {
@@ -108,17 +104,42 @@ class MediaPlayer: NSObject {
   }
 
   func destroyPlayer() {
+    removePlayerObserver()
     library = nil
     mediaPlayer = nil
     vlcDialogProvider = nil
     vlcDialog = nil
     pLength = nil
+    pSeekable = nil
+    pPausable = nil
     userStop = false
     firstPlay = false
     shouldInit = false
     shouldInitTime = false
     MediaPlayerManager.shared.audioSessionManager.setAppropriateAudioSession()
     MediaPlayerManager.shared.keepAwakeManager.deactivate(viewID)
+  }
+
+  private func attachPlayer() {
+    view.subviews.forEach { subview in subview.removeFromSuperview() }
+    view.addSubview(video)
+  }
+
+  private func addPlayerObserver() {
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(mediaPlayerCapabilitiesChanged),
+      name: VLCMediaPlayer.capabilitiesChangedNotification,
+      object: mediaPlayer
+    )
+  }
+
+  private func removePlayerObserver() {
+    NotificationCenter.default.removeObserver(
+      self,
+      name: VLCMediaPlayer.capabilitiesChangedNotification,
+      object: nil
+    )
   }
 
   private func setupPlayer() {
@@ -131,7 +152,7 @@ class MediaPlayer: NSObject {
           0
         player.scaleFactor = Float(view.scale)
         player.rate = Float(view.rate)
-        if initialTime > 0 { player.time = VLCTime(int: Int32(initialTime)) }
+        if initialTime > 0 { player.time = VLCTime(number: NSNumber(value: initialTime)) }
 
         // Negative volume workaround
         retryUntil { [weak self] _ in
@@ -140,6 +161,16 @@ class MediaPlayer: NSObject {
           mediaPlayer?.audio?.volume = Int32(view.playerVolume)
 
           return false
+        }
+
+        retryUntil { [weak self] _ in
+          guard let self else { return true }
+
+          if hasMediaVolume {
+            MediaPlayerManager.shared.audioSessionManager.setAppropriateAudioSession()
+          }
+
+          return hasMediaVolume
         }
 
         MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackPosition(
@@ -183,8 +214,8 @@ class MediaPlayer: NSObject {
       let audioDelay = view.delays?.audio
       let textDelay = view.delays?.subtitle
 
-      if let audioDelay { player.currentAudioPlaybackDelay = NSInteger(audioDelay) }
-      if let textDelay { player.currentVideoSubTitleDelay = NSInteger(textDelay) }
+      if let audioDelay { player.currentAudioPlaybackDelay = audioDelay * 1_000 }
+      if let textDelay { player.currentVideoSubTitleDelay = textDelay * 1_000 }
     }
   }
 
@@ -201,9 +232,11 @@ class MediaPlayer: NSObject {
 
       var transform: CGAffineTransform = .identity
 
-      let video = getVideo()
+      let video = getVideoTrack()?.video.flatMap { track in
+        track.width > 0 && track.height > 0 ? track : nil
+      }
 
-      if hasVideoSize {
+      if let video {
         let viewAspect = drawable.bounds.size.width / drawable.bounds.size.height
         let videoAspect = CGFloat(video.width) / CGFloat(video.height)
 
@@ -261,50 +294,8 @@ class MediaPlayer: NSObject {
     video.stopPictureInPicture()
   }
 
-  private func getMediaInfo() -> MediaInfo {
-    let media = getMedia()
-    let video = getVideo()
-    let metadata = getMetadata()
-
-    return MediaInfo(
-      media: media,
-      video: video,
-      metadata: metadata
-    )
-  }
-
-  private func getMedia() -> Media {
-    let length = Int(getLength())
-    let seekable = mediaPlayer?.isSeekable ?? false
-    let pausable = mediaPlayer?.canPause ?? false
-
-    return Media(
-      length: length,
-      seekable: seekable,
-      pausable: pausable
-    )
-  }
-
-  private func getVideo() -> Video {
-    guard let track = mediaPlayer?.videoTracks.first(where: { track in track.isSelected }),
-          let video = track.video
-    else {
-      return Video()
-    }
-
-    let width = Int(video.width)
-    let height = Int(video.height)
-    let frameRate = video.frameRateDenominator != 0 ?
-      (Double(video.frameRate) / Double(video.frameRateDenominator)).frameRound() :
-      0.0
-    let bitrate = Int(track.bitrate) / MediaPlayerConstants.bitsPerKilobit
-
-    return Video(
-      width: width,
-      height: height,
-      frameRate: frameRate,
-      bitrate: bitrate
-    )
+  private func getVideoTrack() -> VLCMediaPlayer.Track? {
+    mediaPlayer?.videoTracks.first { track in track.isSelected }
   }
 
   func getMetadata() -> Metadata {
@@ -344,8 +335,8 @@ class MediaPlayer: NSObject {
       return AudioTrack(
         id: index,
         name: track.trackName,
-        channels: channels,
         language: language,
+        channels: channels,
         selected: track.isSelected
       )
     }
@@ -353,14 +344,22 @@ class MediaPlayer: NSObject {
       let video = track.video
       let width = Int(video?.width ?? 0)
       let height = Int(video?.height ?? 0)
+      let frameRate = video.map { video in
+        video.frameRateDenominator != 0 ?
+          (Double(video.frameRate) / Double(video.frameRateDenominator)).frameRound() :
+          0.0
+      } ?? 0.0
+      let bitrate = Int(track.bitrate) / MediaPlayerConstants.bitsPerKilobit
       let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
 
       return VideoTrack(
         id: index,
         name: track.trackName,
+        language: language,
         width: width,
         height: height,
-        language: language,
+        frameRate: frameRate,
+        bitrate: bitrate,
         selected: track.isSelected
       )
     }
@@ -401,24 +400,17 @@ class MediaPlayer: NSObject {
   func retryUntil(
     maxRetries: Int = MediaPlayerConstants.maxRetryCount,
     retry: Int = 0,
-    delay: Double = MediaPlayerConstants.retryDelayMs,
     block: @escaping (_ isLastAttempt: Bool) -> Bool
   ) {
-    let isLastAttempt = retry > maxRetries
+    let isLastAttempt = retry >= maxRetries
     let isDone = block(isLastAttempt)
 
     if !isDone, !isLastAttempt {
-      let wait = retry > 0 ? delay : 0
-      let nextDelay = retry > 0 ? delay * MediaPlayerConstants.expDelayMultiplier : delay
-      let deadline = DispatchTime.now() + DispatchTimeInterval.milliseconds(Int(wait))
+      let wait = retry > 0 ? MediaPlayerConstants.retryIntervalMs : 0
+      let deadline = DispatchTime.now() + DispatchTimeInterval.milliseconds(wait)
 
       DispatchQueue.main.asyncAfter(deadline: deadline) { [weak self] in
-        self?.retryUntil(
-          maxRetries: maxRetries,
-          retry: retry + 1,
-          delay: nextDelay,
-          block: block
-        )
+        self?.retryUntil(maxRetries: maxRetries, retry: retry + 1, block: block)
       }
     }
   }
@@ -439,39 +431,6 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
           setupPlayer()
           setPlayerTracks()
           setPlayerDelays()
-
-          retryUntil { [weak self] isLastAttempt in
-            guard let self else { return true }
-
-            if hasMediaLength || isLastAttempt {
-              view.onFirstPlay(getMediaInfo())
-
-              MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
-            }
-
-            return hasMediaLength
-          }
-
-          retryUntil { [weak self] _ in
-            guard let self else { return true }
-
-            if hasMediaVolume {
-              MediaPlayerManager.shared.audioSessionManager
-                .setAppropriateAudioSession()
-            }
-
-            return hasMediaVolume
-          }
-
-          retryUntil { [weak self] _ in
-            guard let self else { return true }
-
-            if hasVideoSize {
-              setContentFit()
-            }
-
-            return hasVideoSize
-          }
 
           firstPlay = false
         }
@@ -514,19 +473,38 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     view.onBuffering(["value": buffering])
   }
 
-  func mediaPlayerLengthChanged(_ length: Int64) {
-    pLength = length
-    video.updatePipState()
-    MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
-  }
-
   func mediaPlayerTimeChanged(_: Notification) {
     guard let player = mediaPlayer else { return }
 
-    view.onTimeChanged(["value": player.time.intValue])
+    view.onTimeChanged(["value": player.time.value?.int64Value ?? 0])
     view.onPositionChanged(["value": player.position])
 
     video.updatePipState()
+  }
+
+  @objc func mediaPlayerCapabilitiesChanged(_: Notification) {
+    guard let player = mediaPlayer else { return }
+
+    let seekable = player.isSeekable
+    let pausable = player.canPause
+
+    if seekable != pSeekable {
+      view.onSeekableChanged(["value": seekable])
+    }
+
+    if pausable != pPausable {
+      view.onPausableChanged(["value": pausable])
+    }
+
+    pSeekable = seekable
+    pPausable = pausable
+  }
+
+  func mediaPlayerLengthChanged(_ length: Int64) {
+    view.onLengthChanged(["value": length])
+    pLength = length
+    video.updatePipState()
+    MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
   }
 
   func mediaPlayerTrackAdded(_: String, with _: VLCMedia.TrackType) {
@@ -543,6 +521,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     unselectedId _: String
   ) {
     if trackType == .video {
+      setContentFit()
       MediaPlayerManager.shared.keepAwakeManager.toggleKeepAwake(view)
     }
 
@@ -555,6 +534,13 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
 
   func mediaPlayer(_: VLCMediaPlayer, recordingStoppedAt url: URL?) {
     view.onRecordChanged(["path": url?.path ?? NSNull()])
+  }
+}
+
+extension MediaPlayer: VLCMediaDelegate {
+  func mediaMetaDataDidChange(_: VLCMedia) {
+    view.onMetadataChanged(getMetadata())
+    MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
   }
 }
 

@@ -33,7 +33,7 @@ class PictureInPictureManager {
   }
 
   func refreshPipView(_ view: LibVlcPlayerView) {
-    if pipView !== view, canClaimPipView(view) {
+    if pipView != view, canClaimPipView(view) {
       addPipView(view)
     }
   }
@@ -43,7 +43,7 @@ class PictureInPictureManager {
   }
 
   func isPipView(_ view: LibVlcPlayerView) -> Bool {
-    pipView === view
+    pipView == view
   }
 
   func isPictureInPictureSupported() -> Bool {

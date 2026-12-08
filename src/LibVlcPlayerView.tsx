@@ -5,7 +5,7 @@ import { View } from "react-native";
 import {
   type LibVlcPlayerViewNativeProps,
   type LibVlcPlayerViewProps,
-  type MediaInfo,
+  type MediaTracks,
   type VideoAspectRatio,
 } from "./LibVlcPlayerView.types";
 import { convertAspectRatio } from "./utils/aspect";
@@ -21,26 +21,34 @@ const NativeView: ComponentType<LibVlcPlayerViewNativeProps> =
   requireNativeView("ExpoLibVlcPlayer");
 
 const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
+  const [fallbackRatio, setFallbackRatio] = useState<VideoAspectRatio>(props.fallbackRatio);
+  const [videoRatio, setVideoRatio] = useState<VideoAspectRatio>(undefined);
   const [warnedChildren, setWarnedChildren] = useState<boolean>(false);
-  const [mediaRatio, setMediaRatio] = useState<VideoAspectRatio>(undefined);
 
-  const nativeProps = parseNativeProps(convertPlayerProps(props));
-  const nativeRef = usePlayerRef(ref, nativeProps);
-
-  const handleFirstPlay = (mediaInfo: MediaInfo) => {
-    const videoRatio = mediaInfo.video.width / mediaInfo.video.height;
-    const validRatio = videoRatio > 0 && videoRatio < Infinity;
-    setMediaRatio(validRatio ? videoRatio : undefined);
-    props.onFirstPlay?.(mediaInfo);
-  };
-
-  const viewRatio =
-    props.aspectRatio === "auto" ? (mediaRatio ?? props.fallbackRatio) : props.aspectRatio;
+  if (props.fallbackRatio !== fallbackRatio) {
+    setFallbackRatio(props.fallbackRatio);
+    setVideoRatio(undefined);
+  }
 
   if (props.children && !warnedChildren) {
     console.warn(CHILDREN_WARNING);
     setWarnedChildren(true);
   }
+
+  const nativeProps = parseNativeProps(convertPlayerProps(props));
+  const nativeRef = usePlayerRef(ref, nativeProps);
+
+  const handleESSelected = (tracks: MediaTracks) => {
+    const videoTrack = tracks.video.find((track) => track.selected);
+    const trackRatio = videoTrack ? videoTrack.width / videoTrack.height : 0;
+    const validRatio = trackRatio > 0 && trackRatio < Infinity;
+    if (validRatio) setVideoRatio(trackRatio);
+    props.onESSelected?.(tracks);
+  };
+
+  const mediaRatio = props.fallbackRatio === fallbackRatio ? videoRatio : undefined;
+  const viewRatio =
+    props.aspectRatio === "auto" ? (mediaRatio ?? props.fallbackRatio) : props.aspectRatio;
 
   return (
     <View style={[props.style, { aspectRatio: convertAspectRatio(viewRatio) }]}>
@@ -55,12 +63,15 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
         onDialogProgress={forwardNativeEvent(props.onDialogProgress)}
         onTimeChanged={forwardNativeEvent(props.onTimeChanged)}
         onPositionChanged={forwardNativeEvent(props.onPositionChanged)}
+        onSeekableChanged={forwardNativeEvent(props.onSeekableChanged)}
+        onPausableChanged={forwardNativeEvent(props.onPausableChanged)}
+        onLengthChanged={forwardNativeEvent(props.onLengthChanged)}
         onESAdded={forwardNativeEvent(props.onESAdded)}
         onESDeleted={forwardNativeEvent(props.onESDeleted)}
-        onESSelected={forwardNativeEvent(props.onESSelected)}
+        onESSelected={forwardNativeEvent(handleESSelected)}
         onRecordChanged={forwardNativeEvent(props.onRecordChanged)}
         onSnapshotTaken={forwardNativeEvent(props.onSnapshotTaken)}
-        onFirstPlay={forwardNativeEvent(handleFirstPlay)}
+        onMetadataChanged={forwardNativeEvent(props.onMetadataChanged)}
       />
     </View>
   );
