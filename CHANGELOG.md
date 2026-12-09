@@ -10,6 +10,27 @@
 
 ### 💡 Others
 
+## 58.0.31 - 2026-12-09
+
+### 🛠 Breaking changes
+
+- Added video information to individual video tracks
+- Dropped FirstPlay event in favor of new player events
+- Changed delays from microseconds to milliseconds
+
+### 🎉 New features
+
+- Added SeekableChanged, PausableChanged, LengthChanged, and MetadataChanged player events
+
+### 🐛 Bug fixes
+
+- Fixed aspect ratio not resizing the video properly on iOS
+- Fixed aspect ratio not resetting on fallback ratio change
+
+### 💡 Others
+
+- Bumped Expo dependency to 58.1.2
+
 ## 58.0.30 - 2026-12-02
 
 ### 🐛 Bug fixes
@@ -21,7 +42,7 @@
 ### 💡 Others
 
 - Bumped Expo dependency to 58.1.1
-- Toggling Picture-in-Picture (PiP) no longer initializes the player
+- Dropped Picture-in-Picture (PiP) initializing the player
 
 ## 58.0.28 - 2026-12-01
 
