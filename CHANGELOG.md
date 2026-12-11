@@ -10,6 +10,20 @@
 
 ### 💡 Others
 
+## 58.0.32 - 2026-12-11
+
+### 🛠 Breaking changes
+
+- Made the config plugin required
+
+### 🐛 Bug fixes
+
+- Fixed Chinese subtitles not displaying on iOS
+
+### 💡 Others
+
+- Bumped VLCKit to 4.0.0a28
+
 ## 58.0.31 - 2026-12-09
 
 ### 🛠 Breaking changes
