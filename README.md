@@ -18,7 +18,7 @@
 
 This package targets the latest Expo SDK release. See the [Expo SDK reference](https://docs.expo.dev/versions/latest/) for more.
 
-Previous versions may work by configuring the following props:
+Previous versions may work by configuring the following plugin:
 
 ```json
 {
@@ -52,7 +52,7 @@ npm install expo-libvlc-player
 
 Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package.
 
-Add the `VLCKit` pod to your Podfile inside your app target.
+Add the `VLCKit` pod to the Podfile inside your app target.
 
 ```ruby
 pod 'VLCKit', :podspec => '../node_modules/expo-libvlc-player/ios/Vendor/VLCKit.podspec', :tag => '<version>'
@@ -76,7 +76,7 @@ EXPO_TV=1 npx expo prebuild
 
 ### Configuration in app config
 
-The built-in config plugin is required. You can also use it to configure `expo-libvlc-player`.
+Add the `expo-libvlc-player` plugin to your app config.
 
 #### Example app.json with config plugin
 
@@ -169,9 +169,6 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 | `onPaused`                | Called after the `Paused` player event                       |                               |
 | `onStopped`               | Called after the `Stopped` player event                      |                               |
 | `onEncounteredError`      | Called after the `EncounteredError` player event             | [`Error`](#error)             |
-| `onDialogDisplay`         | Called after a dialog is displayed                           | [`Dialog`](#dialog)           |
-| `onDialogProgress`        | Called after a progress dialog is updated                    | [`Progress`](#progress)       |
-| `onDialogCanceled`        | Called after a dialog is canceled                            |                               |
 | `onTimeChanged`           | Called after the `TimeChanged` player event                  | [`Time`](#time)               |
 | `onPositionChanged`       | Called after the `PositionChanged` player event              | [`Position`](#position)       |
 | `onSeekableChanged`       | Called after the `SeekableChanged` player event              | [`Seekable`](#seekable)       |
@@ -182,7 +179,10 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 | `onESSelected`            | Called after the `ESSelected` player event                   | [`MediaTracks`](#mediatracks) |
 | `onRecordChanged`         | Called after the `RecordChanged` player event                | [`Recording`](#recording)     |
 | `onSnapshotTaken`         | Called after a media snapshot is taken                       | [`Snapshot`](#snapshot)       |
-| `onMetadataChanged`       | Called after the media metadata changes                      | [`Metadata`](#metadata)       |
+| `onMetaChanged`           | Called after the `MetaChanged` media event                   | [`Metadata`](#metadata)       |
+| `onDialogDisplay`         | Called after a dialog is displayed                           | [`Dialog`](#dialog)           |
+| `onDialogProgress`        | Called after a dialog's progress is updated                  | [`Progress`](#progress)       |
+| `onDialogCanceled`        | Called after a dialog is canceled                            |                               |
 | `onForeground`            | Called after the player enters the foreground                |                               |
 | `onBackground`            | Called after the player enters the background                |                               |
 | `onPictureInPictureStart` | Called after the player enters Picture-in-Picture (PiP) mode |                               |
@@ -291,29 +291,10 @@ interface Error {
 }
 ```
 
-#### `DialogType`
+#### `Time`
 
 ```ts
-type DialogType = "error" | "login" | "question" | "progress";
-```
-
-#### `Dialog`
-
-```ts
-interface Dialog {
-  type: DialogType;
-  title: string;
-  text: string;
-  cancelText: string | null;
-  action1Text: string | null;
-  action2Text: string | null;
-}
-```
-
-#### `Progress`
-
-```ts
-interface Progress {
+interface Time {
   value: number;
 }
 ```
@@ -322,14 +303,6 @@ interface Progress {
 
 ```ts
 interface Position {
-  value: number;
-}
-```
-
-#### `Time`
-
-```ts
-interface Time {
   value: number;
 }
 ```
@@ -419,6 +392,33 @@ interface Recording {
 ```ts
 interface Snapshot {
   path: string;
+}
+```
+
+#### `DialogType`
+
+```ts
+type DialogType = "error" | "login" | "question" | "progress";
+```
+
+#### `Dialog`
+
+```ts
+interface Dialog {
+  type: DialogType;
+  title: string;
+  text: string;
+  cancelText: string | null;
+  action1Text: string | null;
+  action2Text: string | null;
+}
+```
+
+#### `Progress`
+
+```ts
+interface Progress {
+  value: number;
 }
 ```
 

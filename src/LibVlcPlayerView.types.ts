@@ -54,20 +54,9 @@ export interface Error {
   message: string;
 }
 
-export type DialogType = "error" | "login" | "question" | "progress";
-
-export interface Dialog {
-  type: DialogType;
-  title: string;
-  text: string;
-  cancelText: string | null;
-  action1Text: string | null;
-  action2Text: string | null;
-}
-
-export interface Progress {
+export interface Time {
   /**
-   * Value from `0` to `1`
+   * Value in milliseconds
    */
   value: number;
 }
@@ -75,13 +64,6 @@ export interface Progress {
 export interface Position {
   /**
    * Value from `0` to `1`
-   */
-  value: number;
-}
-
-export interface Time {
-  /**
-   * Value in milliseconds
    */
   value: number;
 }
@@ -157,6 +139,24 @@ export interface Snapshot {
    * Path of the file
    */
   path: string;
+}
+
+export type DialogType = "error" | "login" | "question" | "progress";
+
+export interface Dialog {
+  type: DialogType;
+  title: string;
+  text: string;
+  cancelText: string | null;
+  action1Text: string | null;
+  action2Text: string | null;
+}
+
+export interface Progress {
+  /**
+   * Value from `0` to `1`
+   */
+  value: number;
 }
 
 type AspectRatioProps =
@@ -471,18 +471,6 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onEncounteredError?: (event: Error) => void;
     /**
-     * Called after a dialog is displayed
-     */
-    onDialogDisplay?: (event: Dialog) => void;
-    /**
-     * Called after a progress dialog is updated
-     */
-    onDialogProgress?: (event: Progress) => void;
-    /**
-     * Called after a dialog is canceled
-     */
-    onDialogCanceled?: () => void;
-    /**
      * Called after the `TimeChanged` player event
      */
     onTimeChanged?: (event: Time) => void;
@@ -523,9 +511,21 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onSnapshotTaken?: (event: Snapshot) => void;
     /**
-     * Called after the media metadata changes
+     * Called after the `MetaChanged` media event
      */
-    onMetadataChanged?: (event: Metadata) => void;
+    onMetaChanged?: (event: Metadata) => void;
+    /**
+     * Called after a dialog is displayed
+     */
+    onDialogDisplay?: (event: Dialog) => void;
+    /**
+     * Called after a dialog's progress is updated
+     */
+    onDialogProgress?: (event: Progress) => void;
+    /**
+     * Called after a dialog is canceled
+     */
+    onDialogCanceled?: () => void;
     /**
      * Called after the player enters the foreground
      */
@@ -576,9 +576,6 @@ export type LibVlcPlayerViewNativeProps = ViewProps &
     onPaused?: () => void;
     onStopped?: () => void;
     onEncounteredError?: (event: NativeEvent<Error>) => void;
-    onDialogDisplay?: (event: NativeEvent<Dialog>) => void;
-    onDialogProgress?: (event: NativeEvent<Progress>) => void;
-    onDialogCanceled?: () => void;
     onTimeChanged?: (event: NativeEvent<Time>) => void;
     onPositionChanged?: (event: NativeEvent<Position>) => void;
     onSeekableChanged?: (event: NativeEvent<Seekable>) => void;
@@ -589,7 +586,10 @@ export type LibVlcPlayerViewNativeProps = ViewProps &
     onESSelected?: (event: NativeEvent<MediaTracks>) => void;
     onRecordChanged?: (event: NativeEvent<Recording>) => void;
     onSnapshotTaken?: (event: NativeEvent<Snapshot>) => void;
-    onMetadataChanged?: (event: NativeEvent<Metadata>) => void;
+    onMetaChanged?: (event: NativeEvent<Metadata>) => void;
+    onDialogDisplay?: (event: NativeEvent<Dialog>) => void;
+    onDialogProgress?: (event: NativeEvent<Progress>) => void;
+    onDialogCanceled?: () => void;
     onForeground?: () => void;
     onBackground?: () => void;
     onPictureInPictureStart?: () => void;

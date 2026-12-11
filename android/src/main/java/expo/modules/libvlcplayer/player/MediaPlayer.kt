@@ -746,7 +746,7 @@ private fun MediaPlayer.setMediaListener(media: VLCMedia) {
     IMedia.EventListener { event ->
       when (event.type) {
         IMedia.Event.MetaChanged -> {
-          view.onMetadataChanged(getMetadata())
+          view.onMetaChanged(getMetadata())
           MediaPlayerManager.mediaPlaybackManager.updatePlaybackMetadata(view)
         }
       }

@@ -7,7 +7,7 @@ let args = process.argv.slice(2);
 if (args[0] === "plugin") {
   const target = args[0];
   const restArgs = args.slice(1);
-  args = ["--rootDir", target, ...restArgs];
+  args = ["--roots", `<rootDir>/${target}`, ...restArgs];
 }
 
 if (

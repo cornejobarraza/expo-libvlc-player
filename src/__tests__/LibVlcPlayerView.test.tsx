@@ -134,6 +134,17 @@ const MEDIA_TRACKS: MediaTracks = {
 const EVENT_PAYLOADS = [
   ["onBuffering", { value: 0.42 }],
   ["onEncounteredError", { message: "Failed to open media" }],
+  ["onTimeChanged", { value: 1_000 }],
+  ["onPositionChanged", { value: 0.5 }],
+  ["onSeekableChanged", { value: true }],
+  ["onPausableChanged", { value: true }],
+  ["onLengthChanged", { value: 634_000 }],
+  ["onESAdded", MEDIA_TRACKS],
+  ["onESDeleted", MEDIA_TRACKS],
+  ["onESSelected", MEDIA_TRACKS],
+  ["onRecordChanged", { path: "/records" }],
+  ["onSnapshotTaken", { path: "/snapshots/1.png" }],
+  ["onMetaChanged", { title: "Big Buck Bunny", artist: null, album: null, artworkURL: null }],
   [
     "onDialogDisplay",
     {
@@ -146,17 +157,6 @@ const EVENT_PAYLOADS = [
     },
   ],
   ["onDialogProgress", { value: 0.5 }],
-  ["onTimeChanged", { value: 1_000 }],
-  ["onPositionChanged", { value: 0.5 }],
-  ["onSeekableChanged", { value: true }],
-  ["onPausableChanged", { value: true }],
-  ["onLengthChanged", { value: 634_000 }],
-  ["onESAdded", MEDIA_TRACKS],
-  ["onESDeleted", MEDIA_TRACKS],
-  ["onESSelected", MEDIA_TRACKS],
-  ["onRecordChanged", { path: "/records" }],
-  ["onSnapshotTaken", { path: "/snapshots/1.png" }],
-  ["onMetadataChanged", { title: "Big Buck Bunny", artist: null, album: null, artworkURL: null }],
 ] as const;
 
 const NATIVE_EVENT_PROPS = { target: 1, timeStamp: 1234 };
@@ -351,6 +351,20 @@ describe("LibVlcPlayerView", () => {
       });
 
       expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 1280 / 960 });
+    });
+
+    it("keeps the fallback ratio when the media has no video tracks", async () => {
+      const { toJSON } = await render(
+        <LibVlcPlayerView source={SOURCE} aspectRatio="auto" fallbackRatio={FALLBACK_RATIO} />
+      );
+
+      await act(async () => {
+        getNativeProps().onESSelected?.({
+          nativeEvent: { ...NATIVE_EVENT_PROPS, ...MEDIA_TRACKS, video: [] },
+        });
+      });
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ aspectRatio: 16 / 9 });
     });
 
     it("keeps the last ratio when the source changes but the fallback ratio does not", async () => {

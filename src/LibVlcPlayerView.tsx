@@ -59,8 +59,6 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
         style={[props.style, { height: "100%" }]}
         onBuffering={forwardNativeEvent(props.onBuffering)}
         onEncounteredError={forwardNativeEvent(props.onEncounteredError)}
-        onDialogDisplay={forwardNativeEvent(props.onDialogDisplay)}
-        onDialogProgress={forwardNativeEvent(props.onDialogProgress)}
         onTimeChanged={forwardNativeEvent(props.onTimeChanged)}
         onPositionChanged={forwardNativeEvent(props.onPositionChanged)}
         onSeekableChanged={forwardNativeEvent(props.onSeekableChanged)}
@@ -71,7 +69,9 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
         onESSelected={forwardNativeEvent(handleESSelected)}
         onRecordChanged={forwardNativeEvent(props.onRecordChanged)}
         onSnapshotTaken={forwardNativeEvent(props.onSnapshotTaken)}
-        onMetadataChanged={forwardNativeEvent(props.onMetadataChanged)}
+        onMetaChanged={forwardNativeEvent(props.onMetaChanged)}
+        onDialogDisplay={forwardNativeEvent(props.onDialogDisplay)}
+        onDialogProgress={forwardNativeEvent(props.onDialogProgress)}
       />
     </View>
   );

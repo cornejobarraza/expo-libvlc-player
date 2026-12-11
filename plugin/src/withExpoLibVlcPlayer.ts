@@ -26,11 +26,11 @@ export interface WithExpoLibVlcPlayerProps {
   /**
    * A string to set the `NSLocalNetworkUsageDescription` permission message
    *
+   * @platform ios
+   *
    * @note For sources requiring local network access only
    *
    * @default "Allow $(PRODUCT_NAME) to access your local network"
-   *
-   * @platform ios
    */
   localNetworkPermission?: string;
 }

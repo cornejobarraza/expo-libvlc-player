@@ -539,7 +539,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
 
 extension MediaPlayer: VLCMediaDelegate {
   func mediaMetaDataDidChange(_: VLCMedia) {
-    view.onMetadataChanged(getMetadata())
+    view.onMetaChanged(getMetadata())
     MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
   }
 }

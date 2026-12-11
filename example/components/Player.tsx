@@ -195,7 +195,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
             const videoTrack = video.find((track) => track.selected);
             setVideo(videoTrack ?? null);
           }}
-          onMetadataChanged={(metadata) => {
+          onMetaChanged={(metadata) => {
             setMetadata(metadata);
           }}
           onBackground={() => {
