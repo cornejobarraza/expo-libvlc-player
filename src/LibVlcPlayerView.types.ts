@@ -507,7 +507,7 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onRecordChanged?: (event: Recording) => void;
     /**
-     * Called after a media snapshot is taken
+     * Called after the `SnapshotTaken` player event
      */
     onSnapshotTaken?: (event: Snapshot) => void;
     /**

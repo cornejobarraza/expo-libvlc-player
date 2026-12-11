@@ -378,6 +378,7 @@ class LibVlcPlayerView(
             onEncounteredError(mapOf("message" to message))
           } finally {
             surface.release()
+            bitmap.recycle()
           }
         },
         Handler(Looper.getMainLooper()),
@@ -393,13 +394,24 @@ class LibVlcPlayerView(
   ): String {
     val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd-HH'h'mm'm'ss's'", Locale.US)
     val timestamp = simpleDateFormat.format(Calendar.getInstance().time)
-    val snapshotPath = path + "/libvlc-snapshot-$timestamp.png"
+    val title = player.getMetadata().title ?: ""
+    val fileName = "vlc-snapshot-$timestamp-$title".sanitizeFileName() + ".png"
+    val file = File(path, fileName)
+    val saved =
+      try {
+        FileOutputStream(file).use { stream ->
+          bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+        }
+      } catch (_: Exception) {
+        false
+      }
 
-    FileOutputStream(File(snapshotPath)).use { stream ->
-      bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
+    if (!saved) {
+      file.delete()
+      throw Exception()
     }
 
-    return snapshotPath
+    return file.absolutePath
   }
 
   fun postAction(action: Int) {
@@ -436,4 +448,13 @@ private fun <T> setIfChanged(
   if (property.get() != value) {
     property.set(value)
   }
+}
+
+private fun String.sanitizeFileName(): String {
+  val sanitized =
+    map { char -> if (char < ' ' || char in "/:\\*\"?|<>") '_' else char }
+      .joinToString("")
+  val trimmed = sanitized.trimEnd(' ')
+
+  return trimmed + "_".repeat(sanitized.length - trimmed.length)
 }

@@ -323,25 +323,33 @@ class LibVlcPlayerView: ExpoView {
     let message = "Snapshot could not be taken"
 
     player.withPlayer(message: message) { mediaPlayer in
-      if player.hasVideoSize, let snapshotPath = saveSnapshot(path, mediaPlayer) {
-        onSnapshotTaken(["path": snapshotPath])
-      } else {
+      do {
+        if !player.hasVideoSize { throw Exception() }
+        try saveSnapshot(path, mediaPlayer)
+      } catch {
         onEncounteredError(["message": message])
       }
     }
   }
 
-  private func saveSnapshot(_ path: String, _ player: VLCMediaPlayer) -> String? {
+  private func saveSnapshot(_ path: String, _ player: VLCMediaPlayer) throws {
     let dateFormatter = DateFormatter()
     dateFormatter.locale = Locale(identifier: "en_US_POSIX")
     dateFormatter.dateFormat = "yyyy-MM-dd-HH'h'mm'm'ss's'"
     let timestamp = dateFormatter.string(from: Date())
+    let title = self.player.getMetadata().title ?? ""
+    let fileName = "vlc-snapshot-\(timestamp)-\(title)".sanitizeFileName() + ".png"
+    let snapshotPath = (path as NSString).appendingPathComponent(fileName)
 
-    let snapshotPath = path + "/libvlc-snapshot-\(timestamp).png"
-    // Zero width and height keep the original video size
-    player.saveVideoSnapshot(at: snapshotPath, withWidth: 0, andHeight: 0)
+    self.player.snapshotPaths.append(snapshotPath)
+    player
+      .saveVideoSnapshot(at: snapshotPath, withWidth: 0,
+                         andHeight: 0) // Keep the original video size
 
-    return FileManager.default.fileExists(atPath: snapshotPath) ? snapshotPath : nil
+    if !FileManager.default.fileExists(atPath: snapshotPath) {
+      self.player.snapshotPaths.removeLast()
+      throw Exception()
+    }
   }
 
   func postAction(_ action: Int) {
@@ -379,5 +387,18 @@ extension LibVlcPlayerView {
     if self[keyPath: keyPath] != value {
       self[keyPath: keyPath] = value
     }
+  }
+}
+
+private extension String {
+  func sanitizeFileName() -> String {
+    let invalid = Set("/:\\*\"?|<>".unicodeScalars)
+    let scalars = unicodeScalars.map { scalar -> Unicode.Scalar in
+      scalar.value < 32 || invalid.contains(scalar) ? "_" : scalar
+    }
+    let sanitized = String(String.UnicodeScalarView(scalars))
+    let trailingSpaces = sanitized.reversed().prefix { $0 == " " }.count
+
+    return sanitized.dropLast(trailingSpaces) + String(repeating: "_", count: trailingSpaces)
   }
 }

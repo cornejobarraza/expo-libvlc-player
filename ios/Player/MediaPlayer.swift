@@ -21,6 +21,8 @@ class MediaPlayer: NSObject {
   var shouldInit: Bool = false
   private var shouldInitTime: Bool = false
 
+  var snapshotPaths: [String] = []
+
   var hasVideoSize: Bool {
     guard let video = getVideoTrack()?.video else { return false }
     return video.width > 0 && video.height > 0
@@ -526,6 +528,12 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     }
 
     view.onESSelected(getMediaTracks())
+  }
+
+  func mediaPlayerSnapshot(_: Notification) {
+    guard !snapshotPaths.isEmpty else { return }
+
+    view.onSnapshotTaken(["path": snapshotPaths.removeFirst()])
   }
 
   func mediaPlayerStartedRecording(_: VLCMediaPlayer) {
