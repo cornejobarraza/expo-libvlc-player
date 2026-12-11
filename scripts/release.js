@@ -30,7 +30,9 @@ function parseArgs(argv) {
 
 function trackedFiles(paths) {
   if (paths.length === 0) return new Set();
+
   const result = git(["ls-files", "-z", "--", ...paths]);
+
   return new Set(result.split("\0").filter(Boolean));
 }
 
@@ -42,8 +44,10 @@ function capture(cmd, args, options = {}) {
   });
 
   if (result.error) throw result.error;
+
   if (result.status !== 0) {
     const output = (result.stderr || result.stdout || "").trim();
+
     throw new Error(`${cmd} ${args.join(" ")} failed with exit code ${result.status}\n${output}`);
   }
 

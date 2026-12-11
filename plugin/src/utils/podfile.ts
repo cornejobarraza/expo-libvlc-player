@@ -10,5 +10,6 @@ export function getPodLine(dir: string): string {
   const tag = fs
     .readFileSync(PACKAGE_PODSPEC, "utf8")
     .match(/s\.dependency\s+"VLCKit",\s+"(.+?)"/)![1];
+
   return `  pod 'VLCKit', :podspec => '${podspec}', :tag => '${tag}'`;
 }

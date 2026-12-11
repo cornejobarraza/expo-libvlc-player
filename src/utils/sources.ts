@@ -14,11 +14,7 @@ export function parseNativeSource(source: Source): Source {
   if (typeof source === "number") {
     const asset = Image.resolveAssetSource(source);
 
-    if (!asset) {
-      throw new Error(`Unable to resolve asset source: ${source}`);
-    }
-
-    return asset.uri;
+    return asset?.uri ?? null;
   }
 
   return source;

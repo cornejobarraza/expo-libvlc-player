@@ -27,12 +27,10 @@ describe(parseNativeSource, () => {
     expect(resolveAssetSource).toHaveBeenCalledWith(ASSET_ID);
   });
 
-  it("throws when a number source cannot be resolved", () => {
+  it("returns null when a number source cannot be resolved", () => {
     jest.spyOn(Image, "resolveAssetSource").mockReturnValue(undefined);
 
-    expect(() => parseNativeSource(ASSET_ID)).toThrow(
-      `Unable to resolve asset source: ${ASSET_ID}`
-    );
+    expect(parseNativeSource(ASSET_ID)).toBeNull();
   });
 
   it("returns string sources unchanged", () => {
