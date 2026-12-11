@@ -41,7 +41,7 @@
     "lint-staged": "^17.6.3",
     "prettier": "^3.10.1",
     "react": "19.3.0",
-    "react-native": "0.88.1",
+    "react-native": "0.88.2",
     "typescript": "^6.0.3"
   },
   "peerDependencies": {
