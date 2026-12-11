@@ -10,6 +10,14 @@
 
 ### 💡 Others
 
+## 58.0.33 - 2026-12-11
+
+### 🛠 Breaking changes
+
+- Updated snapshot to match record path
+- Renamed MetadataChanged to MetaChanged event
+- Removed VLCKit podspec folder
+
 ## 58.0.32 - 2026-12-11
 
 ### 🛠 Breaking changes
