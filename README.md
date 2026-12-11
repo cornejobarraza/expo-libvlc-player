@@ -52,6 +52,12 @@ npm install expo-libvlc-player
 
 Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package.
 
+Add the `VLCKit` pod to your Podfile inside your app target.
+
+```ruby
+pod 'VLCKit', :podspec => '../node_modules/expo-libvlc-player/ios/Vendor/VLCKit/<version>/VLCKit.podspec'
+```
+
 ### Configure for Android
 
 No additional configuration necessary.
@@ -70,7 +76,7 @@ EXPO_TV=1 npx expo prebuild
 
 ### Configuration in app config
 
-You can configure `expo-libvlc-player` using its built-in config plugin.
+The built-in config plugin is required. You can also use it to configure `expo-libvlc-player`.
 
 #### Example app.json with config plugin
 

@@ -1,10 +1,30 @@
 import { type ExpoConfig } from "expo/config";
 import { AndroidConfig, type ExportedConfigWithProps } from "expo/config-plugins";
+import fs from "node:fs";
+import path from "node:path";
 
 import withExpoLibVlcPlayer, { type WithExpoLibVlcPlayerProps } from "../withExpoLibVlcPlayer";
 
 type AndroidManifest = AndroidConfig.Manifest.AndroidManifest;
 type InfoPlist = Record<string, any>;
+type Podfile = { contents: string };
+
+const PACKAGE_ROOT = path.resolve(__dirname, "..", "..", "..");
+const VLCKIT_VERSION = fs
+  .readFileSync(path.join(PACKAGE_ROOT, "ios", "ExpoLibVlcPlayer.podspec"), "utf8")
+  .match(/s\.dependency "VLCKit", "(.+)"/)?.[1];
+const PODFILE_BEGIN_TAG = "# @generated begin expo-libvlc-player ";
+const PODFILE_END_TAG = "# @generated end expo-libvlc-player";
+const PODFILE = [
+  "platform :ios, podfile_properties['ios.deploymentTarget'] || '16.4'",
+  "",
+  "target 'HelloWorld' do",
+  "  use_expo_modules!",
+  "",
+  "  config = use_native_modules!(config_command)",
+  "end",
+  "",
+].join("\n");
 
 const PLAYBACK_SERVICE_NAME = "expo.modules.libvlcplayer.utils.MediaPlaybackService";
 const OTHER_SERVICE_NAME = "com.example.utils.OtherService";
@@ -97,6 +117,32 @@ async function applyPlugin(
     manifest: manifestResult.modResults,
     infoPlist: infoPlistResult.modResults,
   };
+}
+
+async function applyPodfilePlugin(
+  podfile = PODFILE,
+  platformProjectRoot = path.join(PACKAGE_ROOT, "example", "ios")
+) {
+  let config: ExpoConfig = { name: "test", slug: "test" };
+  config = withExpoLibVlcPlayer(config, undefined as unknown as WithExpoLibVlcPlayerProps);
+
+  const result = (await (config as any).mods.ios.podfile({
+    ...config,
+    modRequest: { platformProjectRoot },
+    modResults: { contents: podfile },
+  } as ExportedConfigWithProps<Podfile>)) as ExportedConfigWithProps<Podfile>;
+
+  return result.modResults.contents;
+}
+
+function countPodfileBlocks(podfile: string) {
+  return podfile.split(PODFILE_BEGIN_TAG).length - 1;
+}
+
+function mockVendorFolders(names: string[]) {
+  return jest
+    .spyOn(fs, "readdirSync")
+    .mockReturnValueOnce(names.map((name) => ({ name, isDirectory: () => true })) as any);
 }
 
 describe("withExpoLibVlcPlayer", () => {
@@ -271,6 +317,48 @@ describe("withExpoLibVlcPlayer", () => {
 
       expect(infoPlist.NSLocalNetworkUsageDescription).toBe(
         "Allow $(PRODUCT_NAME) to access your local network"
+      );
+    });
+  });
+
+  describe("VLCKit pod", () => {
+    const podLine = `  pod 'VLCKit', :podspec => '../../ios/Vendor/VLCKit/${VLCKIT_VERSION}/VLCKit.podspec'`;
+
+    afterEach(() => {
+      jest.restoreAllMocks();
+    });
+
+    it("adds the VLCKit pod right after use_expo_modules!", async () => {
+      const lines = (await applyPodfilePlugin()).split("\n");
+      const anchor = lines.indexOf("  use_expo_modules!");
+
+      expect(lines[anchor + 1]).toContain(PODFILE_BEGIN_TAG);
+      expect(lines[anchor + 2]).toBe(podLine);
+      expect(lines[anchor + 3]).toBe(PODFILE_END_TAG);
+    });
+
+    it("does not change the Podfile when applied again", async () => {
+      const once = await applyPodfilePlugin();
+
+      expect(await applyPodfilePlugin(once)).toBe(once);
+    });
+
+    it("replaces the previous entry when the VLCKit version changes", async () => {
+      mockVendorFolders(["0.0.0"]);
+      const stale = await applyPodfilePlugin();
+
+      expect(stale).toContain("/0.0.0/");
+
+      const updated = await applyPodfilePlugin(stale);
+
+      expect(countPodfileBlocks(updated)).toBe(1);
+      expect(updated).toContain(podLine);
+      expect(updated).not.toContain("/0.0.0/");
+    });
+
+    it("fails when the Podfile has no use_expo_modules!", async () => {
+      await expect(applyPodfilePlugin("target 'HelloWorld' do\nend\n")).rejects.toThrow(
+        "use_expo_modules!"
       );
     });
   });

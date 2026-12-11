@@ -1,10 +1,14 @@
 import {
   AndroidConfig,
+  CodeGenerator,
   IOSConfig,
   withAndroidManifest,
   withInfoPlist,
+  withPodfile,
   type ConfigPlugin,
 } from "expo/config-plugins";
+
+import { getPodLine } from "./utils/podfile";
 
 export interface WithExpoLibVlcPlayerProps {
   /**
@@ -39,6 +43,7 @@ const PLAYBACK_SERVICE_PERMISSIONS = [
 const AUDIO_BACKGROUND_MODE = "audio";
 const PIP_MANIFEST_ATTRIBUTE = "android:supportsPictureInPicture";
 const LOCAL_NETWORK_USAGE = "Allow $(PRODUCT_NAME) to access your local network";
+const EXPO_MODULE_TAG = "expo-libvlc-player";
 
 const withExpoLibVlcPlayer: ConfigPlugin<WithExpoLibVlcPlayerProps> = (
   config,
@@ -107,6 +112,21 @@ const withExpoLibVlcPlayer: ConfigPlugin<WithExpoLibVlcPlayerProps> = (
     NSLocalNetworkUsageDescription: LOCAL_NETWORK_USAGE,
   })(config, {
     NSLocalNetworkUsageDescription: localNetworkPermission,
+  });
+
+  withPodfile(config, (config) => {
+    const podLine = getPodLine(config.modRequest.platformProjectRoot);
+
+    config.modResults.contents = CodeGenerator.mergeContents({
+      tag: EXPO_MODULE_TAG,
+      src: config.modResults.contents,
+      newSrc: podLine,
+      anchor: /^\s*use_expo_modules!/,
+      offset: 1,
+      comment: "#",
+    }).contents;
+
+    return config;
   });
 
   return config;

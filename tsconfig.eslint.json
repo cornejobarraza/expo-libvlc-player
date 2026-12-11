@@ -4,7 +4,8 @@
     "composite": false,
     "incremental": false,
     "noEmit": true,
-    "rootDir": "."
+    "rootDir": ".",
+    "types": ["jest", "node"]
   },
   "include": ["./src", "./plugin"],
   "exclude": []
