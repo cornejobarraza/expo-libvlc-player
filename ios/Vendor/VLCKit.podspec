@@ -1,9 +1,6 @@
-spec = Pod::Specification.from_file(File.expand_path("../../../ExpoLibVlcPlayer.podspec", __dir__))
-version = spec.dependencies.find { |dependency| dependency.name == "VLCKit" }.requirement.requirements.first.last.to_s
-
 Pod::Spec.new do |s|
   s.name     = "VLCKit"
-  s.version  = version
+  s.version  = "4.0.0a28"
   s.summary  = "VLCKit is an Objective-C wrapper for libvlc's external interface on macOS."
   s.homepage = "https://code.videolan.org/videolan/VLCKit"
   s.license  = { type: "LGPL v2.1", file: "COPYING.txt" }

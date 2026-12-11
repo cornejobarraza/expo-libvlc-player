@@ -55,7 +55,7 @@ Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-
 Add the `VLCKit` pod to your Podfile inside your app target.
 
 ```ruby
-pod 'VLCKit', :podspec => '../node_modules/expo-libvlc-player/ios/Vendor/VLCKit/<version>/VLCKit.podspec'
+pod 'VLCKit', :podspec => '../node_modules/expo-libvlc-player/ios/Vendor/VLCKit.podspec', :tag => '<version>'
 ```
 
 ### Configure for Android

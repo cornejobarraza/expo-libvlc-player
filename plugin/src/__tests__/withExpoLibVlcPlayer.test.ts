@@ -139,10 +139,8 @@ function countPodfileBlocks(podfile: string) {
   return podfile.split(PODFILE_BEGIN_TAG).length - 1;
 }
 
-function mockVendorFolders(names: string[]) {
-  return jest
-    .spyOn(fs, "readdirSync")
-    .mockReturnValueOnce(names.map((name) => ({ name, isDirectory: () => true })) as any);
+function mockVlcKitVersion(version: string) {
+  return jest.spyOn(fs, "readFileSync").mockReturnValueOnce(`s.dependency "VLCKit", "${version}"`);
 }
 
 describe("withExpoLibVlcPlayer", () => {
@@ -322,7 +320,7 @@ describe("withExpoLibVlcPlayer", () => {
   });
 
   describe("VLCKit pod", () => {
-    const podLine = `  pod 'VLCKit', :podspec => '../../ios/Vendor/VLCKit/${VLCKIT_VERSION}/VLCKit.podspec'`;
+    const podLine = `  pod 'VLCKit', :podspec => '../../ios/Vendor/VLCKit.podspec', :tag => '${VLCKIT_VERSION}'`;
 
     afterEach(() => {
       jest.restoreAllMocks();
@@ -344,16 +342,16 @@ describe("withExpoLibVlcPlayer", () => {
     });
 
     it("replaces the previous entry when the VLCKit version changes", async () => {
-      mockVendorFolders(["0.0.0"]);
+      mockVlcKitVersion("0.0.0");
       const stale = await applyPodfilePlugin();
 
-      expect(stale).toContain("/0.0.0/");
+      expect(stale).toContain(":tag => '0.0.0'");
 
       const updated = await applyPodfilePlugin(stale);
 
       expect(countPodfileBlocks(updated)).toBe(1);
       expect(updated).toContain(podLine);
-      expect(updated).not.toContain("/0.0.0/");
+      expect(updated).not.toContain(":tag => '0.0.0'");
     });
 
     it("fails when the Podfile has no use_expo_modules!", async () => {

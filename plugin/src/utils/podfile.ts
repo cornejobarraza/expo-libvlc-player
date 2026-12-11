@@ -1,13 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
 
-const VLCKIT_VENDOR_DIR = path.resolve(__dirname, "..", "..", "..", "ios", "Vendor", "VLCKit");
+const PACKAGE_DIR = path.resolve(__dirname, "..", "..", "..", "ios");
+const VLCKIT_PODSPEC = path.join(PACKAGE_DIR, "Vendor", "VLCKit.podspec");
+const PACKAGE_PODSPEC = path.join(PACKAGE_DIR, "ExpoLibVlcPlayer.podspec");
 
 export function getPodLine(dir: string): string {
-  const version = fs
-    .readdirSync(VLCKIT_VENDOR_DIR, { withFileTypes: true })
-    .find((entry) => entry.isDirectory())!.name;
-  const join = path.join(VLCKIT_VENDOR_DIR, version, "VLCKit.podspec");
-  const relative = path.relative(dir, join).split(path.sep).join("/");
-  return `  pod 'VLCKit', :podspec => '${relative}'`;
+  const podspec = path.relative(dir, VLCKIT_PODSPEC).split(path.sep).join("/");
+  const tag = fs
+    .readFileSync(PACKAGE_PODSPEC, "utf8")
+    .match(/s\.dependency\s+"VLCKit",\s+"(.+?)"/)![1];
+  return `  pod 'VLCKit', :podspec => '${podspec}', :tag => '${tag}'`;
 }
