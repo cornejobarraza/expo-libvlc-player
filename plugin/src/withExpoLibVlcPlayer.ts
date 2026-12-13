@@ -28,7 +28,7 @@ export interface WithExpoLibVlcPlayerProps {
    *
    * @platform ios
    *
-   * @note For sources requiring local network access only
+   * @note For sources requiring local network access
    *
    * @default "Allow $(PRODUCT_NAME) to access your local network"
    */

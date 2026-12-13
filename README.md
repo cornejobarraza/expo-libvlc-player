@@ -18,7 +18,7 @@
 
 This package targets the latest Expo SDK release. See the [Expo SDK reference](https://docs.expo.dev/versions/latest/) for more.
 
-Previous versions may work by configuring the following plugin:
+Previous versions may be supported by configuring the following plugin:
 
 ```json
 {
@@ -52,10 +52,46 @@ npm install expo-libvlc-player
 
 Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package.
 
-Add the `VLCKit` pod to the Podfile inside your app target.
+To enable background playback on Android, declare the media playback foreground service and its permissions in your `AndroidManifest.xml`.
+
+```xml
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+<uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+
+<application>
+  <service
+    android:name="expo.modules.libvlcplayer.utils.MediaPlaybackService"
+    android:exported="false"
+    android:foregroundServiceType="mediaPlayback" />
+</application>
+```
+
+To enable Picture-in-Picture (PiP) on Android, add the `android:supportsPictureInPicture` attribute to your main activity in your `AndroidManifest.xml`.
+
+```xml
+<activity android:name=".MainActivity" android:supportsPictureInPicture="true" />
+```
+
+Add the `VLCKit` pod to the Podfile inside your app target. Replace `<version>` with the version found in `ExpoLibVlcPlayer.podspec`.
 
 ```ruby
 pod 'VLCKit', :podspec => '../node_modules/expo-libvlc-player/ios/Vendor/VLCKit.podspec', :tag => '<version>'
+```
+
+To enable background playback or Picture-in-Picture (PiP) on iOS, add the `audio` mode to the `UIBackgroundModes` in your `Info.plist`.
+
+```xml
+<key>UIBackgroundModes</key>
+<array>
+  <string>audio</string>
+</array>
+```
+
+Add the `NSLocalNetworkUsageDescription` key to your `Info.plist` for sources requiring local network access.
+
+```xml
+<key>NSLocalNetworkUsageDescription</key>
+<string>Allow $(PRODUCT_NAME) to access your local network</string>
 ```
 
 ### Configure for Android
@@ -76,7 +112,7 @@ EXPO_TV=1 npx expo prebuild
 
 ### Configuration in app config
 
-Add the `expo-libvlc-player` plugin to your app config.
+Make sure to add the `expo-libvlc-player` plugin to your app config.
 
 #### Example app.json with config plugin
 
@@ -103,7 +139,7 @@ Add the `expo-libvlc-player` plugin to your app config.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `supportsBackgroundPlayback` | A boolean to enable background playback support. If `true`, it declares the media playback foreground service with the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions on Android and adds the `audio` mode to the `UIBackgroundModes` on iOS. If `false`, it removes the service on Android and the mode on iOS unless `supportsPictureInPicture` is `true`. If `undefined`, the configuration is not modified | `undefined`                                            |
 | `supportsPictureInPicture`   | A boolean to enable Picture-in-Picture (PiP) support. If `true`, it adds the `android:supportsPictureInPicture` attribute on Android and the `audio` mode to the `UIBackgroundModes` on iOS. If `false`, it removes the attribute on Android and the mode on iOS unless `supportsBackgroundPlayback` is `true`. If `undefined`, the configuration is not modified                                                                        | `undefined`                                            |
-| `localNetworkPermission`     | A string to set the `NSLocalNetworkUsageDescription` permission message on iOS. For sources requiring local network access only                                                                                                                                                                                                                                                                                                          | `"Allow $(PRODUCT_NAME) to access your local network"` |
+| `localNetworkPermission`     | A string to set the `NSLocalNetworkUsageDescription` permission message on iOS. For sources requiring local network access                                                                                                                                                                                                                                                                                                               | `"Allow $(PRODUCT_NAME) to access your local network"` |
 
 ## Usage
 
@@ -438,7 +474,7 @@ LibVLC might not render properly on emulators or simulators. Please test on a re
 
 ## Disclaimer
 
-This package is not affiliated with, endorsed by, or officially supported by VideoLAN. The VLC icon is trademark of VideoLAN and is used here solely to indicate compatibility with these bindings:
+This package is not affiliated with, endorsed by, or officially supported by VideoLAN. The VLC icon is a trademark of VideoLAN and is used here solely to indicate compatibility with these bindings:
 
 - `libvlcjni` for Android / Android TV
 - `VLCKit` for iOS / Apple TV
