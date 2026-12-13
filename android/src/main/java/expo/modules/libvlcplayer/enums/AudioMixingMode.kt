@@ -7,8 +7,8 @@ enum class AudioMixingMode(
 ) : Enumerable {
   MIX_WITH_OTHERS("mixWithOthers"),
   DUCK_OTHERS("duckOthers"),
-  AUTO("auto"),
   DO_NOT_MIX("doNotMix"),
+  AUTO("auto"),
   ;
 
   val priority: Int

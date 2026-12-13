@@ -33,13 +33,13 @@ class AudioSessionManager {
     let shouldDuckOthers = audioMixingMode == .duckOthers && anyPlayingView
     let shouldMixWithOthers = shouldMixOverride || (!anyPlayingView && !isNowPlayingEligible)
 
-    if shouldMixWithOthers && !shouldDuckOthers && !doNotMixOverride {
+    if shouldMixWithOthers, !shouldDuckOthers, !doNotMixOverride {
       audioSessionCategoryOptions.insert(.mixWithOthers)
     } else {
       audioSessionCategoryOptions.remove(.mixWithOthers)
     }
 
-    if shouldDuckOthers && !doNotMixOverride {
+    if shouldDuckOthers, !doNotMixOverride {
       audioSessionCategoryOptions.insert(.duckOthers)
     } else {
       audioSessionCategoryOptions.remove(.duckOthers)

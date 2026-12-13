@@ -3,8 +3,8 @@ import ExpoModulesCore
 enum AudioMixingMode: String, Enumerable {
   case mixWithOthers
   case duckOthers
-  case auto
   case doNotMix
+  case auto
 
   var priority: Int {
     switch self {

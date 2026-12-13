@@ -39,7 +39,7 @@ export interface Delays {
 
 export type VideoContentFit = "contain" | "cover" | "fill";
 
-export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "auto" | "doNotMix";
+export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "doNotMix" | "auto";
 
 export type VideoAspectRatio = `${number}:${number}` | `${number}/${number}` | number | undefined;
 
