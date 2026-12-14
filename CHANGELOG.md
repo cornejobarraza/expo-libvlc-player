@@ -10,6 +10,21 @@
 
 ### 💡 Others
 
+## 58.0.35 - 2026-12-14
+
+### 🛠 Breaking changes
+
+- Updated record path to string or null
+
+### 🎉 New features
+
+- Added DialogAction type
+
+### 💡 Others
+
+- Bumped Expo dependency to 58.1.3
+- Updated README documentation
+
 ## 58.0.34 - 2026-12-13
 
 ### 💡 Others
@@ -42,7 +57,7 @@
 
 ### 🛠 Breaking changes
 
-- Added video information to individual video tracks
+- Moved Video information to VideoTrack
 - Dropped FirstPlay event in favor of new player events
 - Changed delays from microseconds to milliseconds
 
@@ -76,13 +91,13 @@
 
 ### 🛠 Breaking changes
 
-- Dropped MediaTrack for track specific types
+- Dropped MediaTrack for AudioTrack, VideoTrack, and SubtitleTrack types
 
 ### 🎉 New features
 
 - Added ESDeleted and ESSelected player events
-- Added language and selected state to media tracks
-- Added width and height to video tracks
+- Added language and selected state to AudioTrack, VideoTrack, and SubtitleTrack
+- Added width and height to VideoTrack
 - Add channel count to audio tracks ([#41](https://github.com/cornejobarraza/expo-libvlc-player/pull/41) by [@ejkkan](https://github.com/ejkkan))
 
 ## 58.0.27 - 2026-11-28
@@ -133,7 +148,7 @@
 ### 🛠 Breaking changes
 
 - Updated buffering from percentage to fraction
-- Dropped seek target for value and type
+- Dropped SeekTarget for value and type
 
 ## 58.0.21 - 2026-11-24
 
@@ -149,7 +164,7 @@
 
 ### 🛠 Breaking changes
 
-- Updated seek to a time or position object
+- Updated seek to a Target object
 
 ## 58.0.19 - 2026-11-19
 
@@ -203,11 +218,11 @@
 
 ### 🛠 Breaking changes
 
-- Renamed LibVlc prefixed types
+- Renamed LibVlcSource, LibVlcAsset, and LibVlcMetadata to Source, Asset, and Metadata types
 
 ### 🎉 New features
 
-- Added more player types
+- Added SlaveType, DialogType, and SeekType types
 
 ### 💡 Others
 
@@ -269,7 +284,7 @@
 ### 🛠 Breaking changes
 
 - Added error when media is not seekable
-- Removed slave source in favor of asset type
+- Removed LibVlcSlaveSource in favor of LibVlcAsset type
 
 ### 🎉 New features
 
@@ -355,7 +370,7 @@
 
 ### 💡 Others
 
-- Updated some module types
+- Updated LibVlcPlayerViewProps ref to Ref type
 
 ## 57.0.55 - 2026-09-30
 
@@ -414,7 +429,7 @@
 
 ### 🛠 Breaking changes
 
-- Removed bad media bitrate property
+- Removed bad bitrate property from Media type
 
 ### 🐛 Bug fixes
 
@@ -481,7 +496,7 @@
 
 ### 🐛 Bug fixes
 
-- Removed bad undefined types
+- Removed bad undefined types from Dialog and MediaMetadata
 
 ## 57.0.37 - 2026-09-09
 
@@ -717,7 +732,7 @@
 
 ### 🐛 Bug fixes
 
-- Removed unused event property
+- Removed unused timeStamp property from LibVlcEvent type
 
 ### 💡 Others
 
