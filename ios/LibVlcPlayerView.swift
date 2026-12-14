@@ -22,8 +22,8 @@ class LibVlcPlayerView: ExpoView {
   let onESAdded = EventDispatcher()
   let onESDeleted = EventDispatcher()
   let onESSelected = EventDispatcher()
-  let onRecordChanged = EventDispatcher()
   let onSnapshotTaken = EventDispatcher()
+  let onRecordChanged = EventDispatcher()
   let onMetaChanged = EventDispatcher()
   let onDialogDisplay = EventDispatcher()
   let onDialogProgress = EventDispatcher()
@@ -309,16 +309,6 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  func record(_ path: String?) {
-    player.withPlayer(message: "Media could not be recorded") { mediaPlayer in
-      if let path {
-        mediaPlayer.startRecording(atPath: path)
-      } else {
-        mediaPlayer.stopRecording()
-      }
-    }
-  }
-
   func snapshot(_ path: String) {
     let message = "Snapshot could not be taken"
 
@@ -349,6 +339,16 @@ class LibVlcPlayerView: ExpoView {
     if !FileManager.default.fileExists(atPath: snapshotPath) {
       self.player.snapshotPaths.removeLast()
       throw Exception()
+    }
+  }
+
+  func record(_ path: String?) {
+    player.withPlayer(message: "Media could not be recorded") { mediaPlayer in
+      if let path {
+        mediaPlayer.startRecording(atPath: path)
+      } else {
+        mediaPlayer.stopRecording()
+      }
     }
   }
 

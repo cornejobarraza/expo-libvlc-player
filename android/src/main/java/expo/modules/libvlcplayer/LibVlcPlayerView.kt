@@ -60,8 +60,8 @@ class LibVlcPlayerView(
   val onESAdded by EventDispatcher<MediaTracks>()
   val onESDeleted by EventDispatcher<MediaTracks>()
   val onESSelected by EventDispatcher<MediaTracks>()
-  val onRecordChanged by EventDispatcher<NullableMap>()
   val onSnapshotTaken by EventDispatcher()
+  val onRecordChanged by EventDispatcher<NullableMap>()
   val onMetaChanged by EventDispatcher<Metadata>()
   val onDialogDisplay by EventDispatcher<Dialog>()
   val onDialogProgress by EventDispatcher()
@@ -347,12 +347,6 @@ class LibVlcPlayerView(
     }
   }
 
-  fun record(path: String?) {
-    player.withPlayer(message = "Media could not be recorded") { mediaPlayer ->
-      mediaPlayer.record(path, path != null)
-    }
-  }
-
   fun snapshot(path: String) {
     val message = "Snapshot could not be taken"
 
@@ -412,6 +406,12 @@ class LibVlcPlayerView(
     }
 
     return file.absolutePath
+  }
+
+  fun record(path: String?) {
+    player.withPlayer(message = "Media could not be recorded") { mediaPlayer ->
+      mediaPlayer.record(path, path != null)
+    }
   }
 
   fun postAction(action: Int) {

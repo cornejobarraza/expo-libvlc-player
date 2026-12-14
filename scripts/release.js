@@ -6,23 +6,25 @@ const path = require("path");
 
 const { spawnSyncWithAutoShell } = require("./utils");
 
-const darwin = process.platform === "darwin";
 const repo_root = path.resolve(__dirname, "..");
 const bumps = ["patch", "minor", "major"];
 
 function parseArgs(argv) {
-  const options = { bump: "patch", tag: null, ref: "HEAD", dryRun: false, tests: false };
+  const options = { bump: "patch", tag: null, ref: "HEAD", dryRun: false };
+
+  const value = (i) => {
+    const next = argv[i + 1];
+    if (next === undefined || next.startsWith("--"))
+      throw new Error(`Missing value for ${argv[i]}`);
+    return next;
+  };
 
   for (let i = 0; i < argv.length; i++) {
-    if (argv[i] === "--tag") options.tag = argv[++i];
-    else if (argv[i] === "--ref") options.ref = argv[++i];
-    else if (argv[i] === "--dry-run") options.dryRun = !options.dryRun;
-    else if (argv[i] === "--tests") options.tests = !options.tests;
+    if (argv[i] === "--tag") options.tag = value(i++);
+    else if (argv[i] === "--ref") options.ref = value(i++);
+    else if (argv[i] === "--dry-run") options.dryRun = true;
     else if (bumps.includes(argv[i])) options.bump = argv[i];
-    else {
-      console.error(`Unknown argument: ${argv[i]}`);
-      process.exit(1);
-    }
+    else throw new Error(`Unknown argument: ${argv[i]}`);
   }
 
   return options;
@@ -73,8 +75,8 @@ function pack(cwd, spec) {
 }
 
 function packPublished(tag) {
-  const { name } = require(path.join(repo_root, "package.json"));
-  return pack(repo_root, `${name}@${tag.replace(/^v/, "")}`);
+  const pkg = require(path.join(repo_root, "package.json"));
+  return pack(repo_root, `${pkg.name}@${tag.replace(/^v/, "")}`);
 }
 
 function packAtRef(ref) {
@@ -98,39 +100,13 @@ function packAtRef(ref) {
   }
 }
 
-function test(platform) {
-  capture("npm", ["run", `test:${platform}`], {
-    cwd: path.join(repo_root, "example"),
-    stdio: "inherit",
-  });
-}
-
-function tests(diffArgs) {
-  if (hasChanges(diffArgs, ["android"])) {
-    console.log("Running Android tests");
-    test("android");
-    console.log("");
-  }
-
-  if (hasChanges(diffArgs, ["ios"])) {
-    if (darwin) {
-      console.log("Running iOS tests");
-      test("ios");
-      console.log("");
-    } else {
-      console.log("Skipping iOS tests\n");
-    }
-  }
-}
-
 function bump(type) {
   capture("npm", ["version", type], { stdio: "inherit" });
 }
 
 function diff(options, diffArgs) {
   if (!hasChanges(diffArgs, ["CHANGELOG.md"])) {
-    console.error("Update CHANGELOG.md before releasing");
-    process.exit(1);
+    throw new Error("Update CHANGELOG.md before releasing");
   }
 
   const tag = diffArgs[0];
@@ -159,41 +135,38 @@ function diff(options, diffArgs) {
 
   const trackedDiffPaths = diffPaths.filter((file) => !untracked.has(file));
 
-  if (trackedDiffPaths.length > 0) {
-    const fullArgs = ["diff", ...diffArgs, "--stat", "--", ...trackedDiffPaths];
-    const lineBreak = !options.dryRun ? "\n" : "";
-    const diffOutput = git(fullArgs);
+  const diffOutput =
+    trackedDiffPaths.length > 0
+      ? git(["diff", ...diffArgs, "--stat", "--", ...trackedDiffPaths])
+      : "";
 
-    if (diffOutput) {
-      console.log("\nContent diff:");
-      process.stdout.write(`${diffOutput}${lineBreak}`);
+  if (diffOutput) {
+    console.log("\nContent diff:");
+    process.stdout.write(diffOutput);
+  } else {
+    console.log("\nNo content changes");
+  }
 
-      if (added.length > 0 || removed.length > 0) {
-        console.warn(`\n⚠️  Tarball contents changed${lineBreak}`);
-      }
-    } else {
-      console.log(`\nNo files changed${lineBreak}`);
-    }
+  if (added.length > 0 || removed.length > 0) {
+    console.warn("\n⚠️  Tarball contents changed");
   }
 }
 
-function version(options, diffArgs) {
-  const { bump: type, dryRun, tests: runTests } = options;
-  if (!dryRun && runTests) tests(diffArgs);
-  if (!dryRun) bump(type);
-}
-
 function main() {
-  git(["fetch", "origin", "--tags", "--force"]);
-
   const options = parseArgs(process.argv.slice(2));
+
+  git(["fetch", "origin", "--tags", "--force"]);
   const latestTag = git(["describe", "--tags", "--abbrev=0"]).trim();
 
   const tag = options.tag || latestTag;
   const diffArgs = options.ref === "HEAD" ? [tag] : [tag, options.ref];
 
   diff(options, diffArgs);
-  version(options, diffArgs);
+
+  if (!options.dryRun) {
+    console.log("");
+    bump(options.bump);
+  }
 }
 
 try {

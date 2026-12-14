@@ -18,8 +18,8 @@ export function usePlayerRef(ref: PlayerRef, props: PlayerProps) {
       pause: async () => nativeRef.current?.pause(),
       stop: async () => nativeRef.current?.stop(),
       seek: async (value, type) => nativeRef.current?.seek(value, type),
-      record: async (path) => nativeRef.current?.record(path),
       snapshot: async (path) => nativeRef.current?.snapshot(path),
+      record: async (path) => nativeRef.current?.record(path),
       postAction: async (action) => nativeRef.current?.postAction(action),
       postLogin: async (username, password, store) =>
         nativeRef.current?.postLogin(username, password, store),

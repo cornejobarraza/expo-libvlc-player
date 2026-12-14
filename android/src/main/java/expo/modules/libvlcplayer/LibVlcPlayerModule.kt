@@ -176,12 +176,12 @@ class LibVlcPlayerModule : Module() {
           view.seek(value, type)
         }
 
-        AsyncFunction("record") { view: LibVlcPlayerView, path: String? ->
-          view.record(path)
-        }
-
         AsyncFunction("snapshot") { view: LibVlcPlayerView, path: String ->
           view.snapshot(path)
+        }
+
+        AsyncFunction("record") { view: LibVlcPlayerView, path: String? ->
+          view.record(path)
         }
 
         AsyncFunction("postAction") { view: LibVlcPlayerView, action: Int ->

@@ -35,8 +35,8 @@ jest.mock("expo", () => {
     "pause",
     "stop",
     "seek",
-    "record",
     "snapshot",
+    "record",
     "postAction",
     "postLogin",
     "dismiss",
@@ -88,8 +88,8 @@ const REF_CALLS: { [K in keyof LibVlcPlayerViewRef]: Parameters<LibVlcPlayerView
   pause: [],
   stop: [],
   seek: [1_000, "time"],
-  record: ["/records"],
   snapshot: ["/snapshots"],
+  record: ["/records"],
   postAction: [1],
   postLogin: ["user", "pass", true],
   dismiss: [],
@@ -142,8 +142,8 @@ const EVENT_PAYLOADS = [
   ["onESAdded", MEDIA_TRACKS],
   ["onESDeleted", MEDIA_TRACKS],
   ["onESSelected", MEDIA_TRACKS],
-  ["onRecordChanged", { path: "/records" }],
   ["onSnapshotTaken", { path: "/snapshots/1.png" }],
+  ["onRecordChanged", { path: "/records" }],
   ["onMetaChanged", { title: "Big Buck Bunny", artist: null, album: null, artworkURL: null }],
   [
     "onDialogDisplay",
@@ -497,6 +497,17 @@ describe("LibVlcPlayerView", () => {
         expect(mockNativeFunction.mock.contexts[0]).toMatchObject({ nativeTag: 1 });
       }
     );
+
+    it("forwards a null record path to stop recording", async () => {
+      const ref = createRef<LibVlcPlayerViewRef>();
+
+      await render(<LibVlcPlayerView ref={ref} source={SOURCE} />);
+
+      await ref.current!.record(null);
+
+      expect(mockNativeFunction).toHaveBeenCalledTimes(1);
+      expect(mockNativeFunction).toHaveBeenCalledWith("record", null);
+    });
 
     it("updates the native view once on mount", async () => {
       await render(<LibVlcPlayerView source={SOURCE} />);

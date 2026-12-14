@@ -15,7 +15,7 @@ import { usePlayerRef } from "./utils/ref";
 import { parseNativeProps } from "./utils/sources";
 
 const CHILDREN_WARNING =
-  "<LibVlcPlayerView> does not support children. Render content using absolute positioning";
+  "<LibVlcPlayerView> does not support children. Render overlays as siblings with absolute positioning";
 
 const NativeView: ComponentType<LibVlcPlayerViewNativeProps> =
   requireNativeView("ExpoLibVlcPlayer");
@@ -67,8 +67,8 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
         onESAdded={forwardNativeEvent(props.onESAdded)}
         onESDeleted={forwardNativeEvent(props.onESDeleted)}
         onESSelected={forwardNativeEvent(handleESSelected)}
-        onRecordChanged={forwardNativeEvent(props.onRecordChanged)}
         onSnapshotTaken={forwardNativeEvent(props.onSnapshotTaken)}
+        onRecordChanged={forwardNativeEvent(props.onRecordChanged)}
         onMetaChanged={forwardNativeEvent(props.onMetaChanged)}
         onDialogDisplay={forwardNativeEvent(props.onDialogDisplay)}
         onDialogProgress={forwardNativeEvent(props.onDialogProgress)}

@@ -37,8 +37,19 @@ export interface Delays {
   subtitle?: number;
 }
 
+/**
+ * - `contain`: The video maintains its aspect ratio and fits inside the container, with possible letterboxing/pillarboxing
+ * - `cover`: The video maintains its aspect ratio and covers the entire container, potentially cropping some portions
+ * - `fill`: The video stretches/squeezes to completely fill the container, potentially causing distortion
+ */
 export type VideoContentFit = "contain" | "cover" | "fill";
 
+/**
+ * - `mixWithOthers`: The player will mix its audio output with other apps
+ * - `duckOthers`: The player will lower the volume of other apps if any of the active players is outputting audio
+ * - `doNotMix`: The player will pause playback in other apps, even when it's muted
+ * - `auto`: The player will allow other apps to keep playing audio only when it is muted
+ */
 export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "doNotMix" | "auto";
 
 export type VideoAspectRatio = `${number}:${number}` | `${number}/${number}` | number | undefined;
@@ -127,13 +138,6 @@ export interface MediaTracks {
   subtitle: SubtitleTrack[];
 }
 
-export interface Recording {
-  /**
-   * Path of the file or `null` when recording
-   */
-  path: string | null;
-}
-
 export interface Snapshot {
   /**
    * Path of the file
@@ -141,7 +145,16 @@ export interface Snapshot {
   path: string;
 }
 
+export interface Recording {
+  /**
+   * Path of the file or `null` when recording
+   */
+  path: string | null;
+}
+
 export type DialogType = "error" | "login" | "question" | "progress";
+
+export type DialogAction = 1 | 2;
 
 export interface Dialog {
   type: DialogType;
@@ -218,14 +231,6 @@ export type LibVlcPlayerViewRef = {
    */
   readonly seek: (value: number, type?: SeekType) => Promise<void>;
   /**
-   * Starts or stops recording the current media
-   *
-   * @param path - Must be a valid directory or `undefined` to stop recording
-   *
-   * @returns A promise which resolves to `void`
-   */
-  readonly record: (path?: string) => Promise<void>;
-  /**
    * Takes a snapshot of the current media
    *
    * @param path - Must be a valid directory
@@ -234,13 +239,21 @@ export type LibVlcPlayerViewRef = {
    */
   readonly snapshot: (path: string) => Promise<void>;
   /**
+   * Starts or stops recording the current media
+   *
+   * @param path - Must be a valid directory or `null` to stop recording
+   *
+   * @returns A promise which resolves to `void`
+   */
+  readonly record: (path: string | null) => Promise<void>;
+  /**
    * Posts an answer to a question dialog
    *
    * @param action - Which dialog action to perform
    *
    * @returns A promise which resolves to `void`
    */
-  readonly postAction: (action: 1 | 2) => Promise<void>;
+  readonly postAction: (action: DialogAction) => Promise<void>;
   /**
    * Posts a username and password to a login dialog
    *
@@ -370,7 +383,7 @@ export interface PlayerProps {
    */
   scale?: number;
   /**
-   * Sets how the view should be scaled to fit in the container
+   * Sets how the video should be scaled to fit in the container
    *
    * @default "contain"
    */
@@ -503,13 +516,13 @@ export type LibVlcPlayerViewProps = ViewProps &
      */
     onESSelected?: (event: MediaTracks) => void;
     /**
-     * Called after the `RecordChanged` player event
-     */
-    onRecordChanged?: (event: Recording) => void;
-    /**
      * Called after the `SnapshotTaken` player event
      */
     onSnapshotTaken?: (event: Snapshot) => void;
+    /**
+     * Called after the `RecordChanged` player event
+     */
+    onRecordChanged?: (event: Recording) => void;
     /**
      * Called after the `MetaChanged` media event
      */
@@ -584,8 +597,8 @@ export type LibVlcPlayerViewNativeProps = ViewProps &
     onESAdded?: (event: NativeEvent<MediaTracks>) => void;
     onESDeleted?: (event: NativeEvent<MediaTracks>) => void;
     onESSelected?: (event: NativeEvent<MediaTracks>) => void;
-    onRecordChanged?: (event: NativeEvent<Recording>) => void;
     onSnapshotTaken?: (event: NativeEvent<Snapshot>) => void;
+    onRecordChanged?: (event: NativeEvent<Recording>) => void;
     onMetaChanged?: (event: NativeEvent<Metadata>) => void;
     onDialogDisplay?: (event: NativeEvent<Dialog>) => void;
     onDialogProgress?: (event: NativeEvent<Progress>) => void;
