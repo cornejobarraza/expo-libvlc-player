@@ -187,7 +187,7 @@ type AspectRatioProps =
       /**
        * Sets the container aspect ratio
        *
-       * @note Fallback ratio is required when auto
+       * @note A fallback ratio is required when set to auto
        *
        * @default undefined
        */
@@ -199,8 +199,6 @@ type AspectRatioProps =
        */
       fallbackRatio?: never;
     };
-
-export type SeekType = "time" | "position";
 
 export type LibVlcPlayerViewRef = {
   /**
@@ -222,14 +220,21 @@ export type LibVlcPlayerViewRef = {
    */
   readonly stop: () => Promise<void>;
   /**
-   * Sets the time or position of the current player
+   * Sets the time of the current player
    *
-   * @param value - Either a time in milliseconds or a position as a fraction
-   * @param type - Defaults to time
+   * @param time - Must be a time in milliseconds
    *
    * @returns A promise which resolves to `void`
    */
-  readonly seek: (value: number, type?: SeekType) => Promise<void>;
+  readonly setTime: (time: number) => Promise<void>;
+  /**
+   * Sets the position of the current player
+   *
+   * @param position - Must be a position from `0` to `1`
+   *
+   * @returns A promise which resolves to `void`
+   */
+  readonly setPosition: (position: number) => Promise<void>;
   /**
    * Takes a snapshot of the current media
    *
@@ -237,15 +242,21 @@ export type LibVlcPlayerViewRef = {
    *
    * @returns A promise which resolves to `void`
    */
-  readonly snapshot: (path: string) => Promise<void>;
+  readonly takeSnapshot: (path: string) => Promise<void>;
   /**
-   * Starts or stops recording the current media
+   * Starts recording the current media
    *
-   * @param path - Must be a valid directory or `null` to stop recording
+   * @param path - Must be a valid directory
    *
    * @returns A promise which resolves to `void`
    */
-  readonly record: (path: string | null) => Promise<void>;
+  readonly startRecording: (path: string) => Promise<void>;
+  /**
+   * Stops recording the current media
+   *
+   * @returns A promise which resolves to `void`
+   */
+  readonly stopRecording: () => Promise<void>;
   /**
    * Posts an answer to a question dialog
    *
@@ -395,11 +406,11 @@ export interface PlayerProps {
    */
   rate?: number;
   /**
-   * Sets the initial player time in milliseconds
+   * Sets the starting player time in milliseconds
    *
    * @default 0
    */
-  time?: number;
+  startTime?: number;
   /**
    * Sets the player volume
    *
@@ -407,7 +418,7 @@ export interface PlayerProps {
    */
   volume?: number;
   /**
-   * Sets the player volume to zero when `true`
+   * Sets the player volume to zero when set to `true`
    *
    * @default false
    */

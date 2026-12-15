@@ -315,7 +315,7 @@ class MediaPlayer(
       mediaPlayer?.let { player ->
         val initialTime =
           if (shouldInitTime) {
-            view.time
+            view.startTime
           } else {
             0L
           }

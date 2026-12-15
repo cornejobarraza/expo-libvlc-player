@@ -107,7 +107,7 @@ describe(parseNativeProps, () => {
         options: ["--network-caching=1000"],
         slaves: [{ type: "audio", source: ASSET_ID }],
         tracks: { audio: 1 },
-        time: 30_000,
+        startTime: 30_000,
         autoplay: false,
       })
     ).toStrictEqual({
@@ -116,17 +116,17 @@ describe(parseNativeProps, () => {
       options: ["--network-caching=1000"],
       slaves: [{ type: "audio", source: ASSET_URI }],
       tracks: { audio: 1 },
-      time: 30_000,
+      startTime: 30_000,
       autoplay: false,
     });
   });
 
   it("leaves absent metadata and slaves undefined", () => {
-    expect(parseNativeProps({ source: null, time: 0 })).toStrictEqual({
+    expect(parseNativeProps({ source: null, startTime: 0 })).toStrictEqual({
       source: null,
       metadata: undefined,
       slaves: undefined,
-      time: 0,
+      startTime: 0,
     });
   });
 });

@@ -11,7 +11,7 @@ const PLAYER_PROPS = {
   scale: 2,
   contentFit: "cover",
   rate: 1.5,
-  time: 30_000,
+  startTime: 30_000,
   volume: 50,
   mute: true,
   repeat: true,

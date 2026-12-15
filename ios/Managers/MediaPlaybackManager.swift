@@ -247,7 +247,7 @@ class MediaPlaybackManager {
     addTarget(commandCenter.changePlaybackPositionCommand) { view, _, event in
       guard let event = event as? MPChangePlaybackPositionCommandEvent else { return }
 
-      view.seek(event.positionTime * 1_000)
+      view.setTime(event.positionTime * 1_000)
     }
 
     let seekStep = Double(MediaPlayerConstants.seekStepMs) / 1_000

@@ -119,7 +119,7 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  var time: Int = MediaPlayerConstants.defaultPlayerTime
+  var startTime: Int = MediaPlayerConstants.defaultPlayerTime
 
   var volume: Int = MediaPlayerConstants.maxPlayerVolume {
     didSet {
@@ -205,7 +205,7 @@ class LibVlcPlayerView: ExpoView {
     setIfChanged(\.scale, props.scale)
     setIfChanged(\.contentFit, props.contentFit)
     setIfChanged(\.rate, props.rate)
-    setIfChanged(\.time, props.time)
+    setIfChanged(\.startTime, props.startTime)
     setIfChanged(\.volume, props.volume)
     setIfChanged(\.mute, props.mute)
     setIfChanged(\.repeat, props.repeat)
@@ -269,24 +269,17 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  func seek(_ value: Double, _ type: String? = "time") {
-    player.withPlayer { mediaPlayer in
-      if !mediaPlayer.isSeekable {
-        onEncounteredError(["message": "Media not seekable"])
-        return
-      }
+  func setTime(_ time: Double) {
+    withSeekablePlayer { mediaPlayer in
+      mediaPlayer.time = VLCTime(number: NSNumber(value: time))
+      return Int64(time)
+    }
+  }
 
-      let newTime: Int64?
-
-      if type == "position" {
-        mediaPlayer.position = value
-        newTime = Int64(value * Double(player.getLength()))
-      } else {
-        mediaPlayer.time = VLCTime(number: NSNumber(value: value))
-        newTime = Int64(value)
-      }
-
-      MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackPosition(self, time: newTime)
+  func setPosition(_ position: Double) {
+    withSeekablePlayer { mediaPlayer in
+      mediaPlayer.position = position
+      return Int64(position * Double(player.getLength()))
     }
   }
 
@@ -305,11 +298,25 @@ class LibVlcPlayerView: ExpoView {
         }
       }
 
-      seek(Double((mediaPlayer.time.value?.int64Value ?? 0) + offset))
+      setTime(Double((mediaPlayer.time.value?.int64Value ?? 0) + offset))
     }
   }
 
-  func snapshot(_ path: String) {
+  private func withSeekablePlayer(_ seek: (VLCMediaPlayer) -> Int64?) {
+    player.withPlayer { mediaPlayer in
+      if !mediaPlayer.isSeekable {
+        onEncounteredError(["message": "Media not seekable"])
+        return
+      }
+
+      MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackPosition(
+        self,
+        time: seek(mediaPlayer)
+      )
+    }
+  }
+
+  func takeSnapshot(_ path: String) {
     let message = "Snapshot could not be taken"
 
     player.withPlayer(message: message) { mediaPlayer in
@@ -342,13 +349,15 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  func record(_ path: String?) {
+  func startRecording(_ path: String) {
     player.withPlayer(message: "Media could not be recorded") { mediaPlayer in
-      if let path {
-        mediaPlayer.startRecording(atPath: path)
-      } else {
-        mediaPlayer.stopRecording()
-      }
+      mediaPlayer.startRecording(atPath: path)
+    }
+  }
+
+  func stopRecording() {
+    player.withPlayer(message: "Media could not be recorded") { mediaPlayer in
+      mediaPlayer.stopRecording()
     }
   }
 

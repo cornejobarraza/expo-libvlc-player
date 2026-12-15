@@ -150,7 +150,7 @@ class MediaPlayer: NSObject {
 
       if let player = mediaPlayer {
         let initialTime = shouldInitTime ?
-          view.time :
+          view.startTime :
           0
         player.scaleFactor = Float(view.scale)
         player.rate = Float(view.rate)

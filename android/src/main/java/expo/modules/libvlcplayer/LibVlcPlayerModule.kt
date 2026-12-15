@@ -98,10 +98,10 @@ class LibVlcPlayerModule : Module() {
         }
 
         Prop(
-          "time",
+          "startTime",
           MediaPlayerConstants.DEFAULT_PLAYER_TIME,
-        ) { view: LibVlcPlayerView, time: Long ->
-          view.time = time
+        ) { view: LibVlcPlayerView, startTime: Long ->
+          view.startTime = startTime
         }
 
         Prop(
@@ -172,16 +172,24 @@ class LibVlcPlayerModule : Module() {
           view.stop()
         }
 
-        AsyncFunction("seek") { view: LibVlcPlayerView, value: Double, type: String? ->
-          view.seek(value, type)
+        AsyncFunction("setTime") { view: LibVlcPlayerView, time: Double ->
+          view.setTime(time)
         }
 
-        AsyncFunction("snapshot") { view: LibVlcPlayerView, path: String ->
-          view.snapshot(path)
+        AsyncFunction("setPosition") { view: LibVlcPlayerView, position: Double ->
+          view.setPosition(position)
         }
 
-        AsyncFunction("record") { view: LibVlcPlayerView, path: String? ->
-          view.record(path)
+        AsyncFunction("takeSnapshot") { view: LibVlcPlayerView, path: String ->
+          view.takeSnapshot(path)
+        }
+
+        AsyncFunction("startRecording") { view: LibVlcPlayerView, path: String ->
+          view.startRecording(path)
+        }
+
+        AsyncFunction("stopRecording") { view: LibVlcPlayerView ->
+          view.stopRecording()
         }
 
         AsyncFunction("postAction") { view: LibVlcPlayerView, action: Int ->

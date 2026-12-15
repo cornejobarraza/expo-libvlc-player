@@ -18,7 +18,7 @@ export const PLAYER_PROP_KEYS = keysOf<PlayerProps>({
   scale: true,
   contentFit: true,
   rate: true,
-  time: true,
+  startTime: true,
   volume: true,
   mute: true,
   repeat: true,

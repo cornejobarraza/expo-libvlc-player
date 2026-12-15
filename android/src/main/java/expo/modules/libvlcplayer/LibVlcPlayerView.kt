@@ -150,7 +150,7 @@ class LibVlcPlayerView(
       MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(this, rate = newRate)
     }
 
-  var time: Long = MediaPlayerConstants.DEFAULT_PLAYER_TIME
+  var startTime: Long = MediaPlayerConstants.DEFAULT_PLAYER_TIME
 
   var volume: Int = MediaPlayerConstants.MAX_PLAYER_VOLUME
     set(value) {
@@ -271,7 +271,7 @@ class LibVlcPlayerView(
     setIfChanged(::scale, props.scale)
     setIfChanged(::contentFit, props.contentFit)
     setIfChanged(::rate, props.rate)
-    setIfChanged(::time, props.time)
+    setIfChanged(::startTime, props.startTime)
     setIfChanged(::volume, props.volume)
     setIfChanged(::mute, props.mute)
     setIfChanged(::repeat, props.repeat)
@@ -309,32 +309,34 @@ class LibVlcPlayerView(
     }
   }
 
-  fun seek(
-    value: Double,
-    type: String? = "time",
-  ) {
+  fun setTime(time: Double) {
+    withSeekablePlayer { mediaPlayer ->
+      mediaPlayer.setTime(time.toLong())
+      time.toLong()
+    }
+  }
+
+  fun setPosition(position: Double) {
+    withSeekablePlayer { mediaPlayer ->
+      mediaPlayer.setPosition(position.toFloat())
+      (position * mediaPlayer.getLength()).toLong()
+    }
+  }
+
+  fun seekBy(offset: Long) {
+    mediaPlayer?.let { player ->
+      setTime((player.getTime() + offset).toDouble())
+    }
+  }
+
+  private fun withSeekablePlayer(seek: (VLCMediaPlayer) -> Long) {
     player.withPlayer { mediaPlayer ->
       if (!mediaPlayer.isSeekable()) {
         onEncounteredError(mapOf("message" to "Media not seekable"))
         return@withPlayer
       }
 
-      val newTime =
-        if (type == "position") {
-          mediaPlayer.setPosition(value.toFloat())
-          (value * mediaPlayer.getLength()).toLong()
-        } else {
-          mediaPlayer.setTime(value.toLong())
-          value.toLong()
-        }
-
-      MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(this, time = newTime)
-    }
-  }
-
-  fun seekBy(offset: Long) {
-    mediaPlayer?.let { player ->
-      seek((player.getTime() + offset).toDouble())
+      MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(this, time = seek(mediaPlayer))
     }
   }
 
@@ -347,7 +349,7 @@ class LibVlcPlayerView(
     }
   }
 
-  fun snapshot(path: String) {
+  fun takeSnapshot(path: String) {
     val message = "Snapshot could not be taken"
 
     try {
@@ -408,9 +410,15 @@ class LibVlcPlayerView(
     return file.absolutePath
   }
 
-  fun record(path: String?) {
+  fun startRecording(path: String) {
     player.withPlayer(message = "Media could not be recorded") { mediaPlayer ->
-      mediaPlayer.record(path, path != null)
+      mediaPlayer.record(path, true)
+    }
+  }
+
+  fun stopRecording() {
+    player.withPlayer(message = "Media could not be recorded") { mediaPlayer ->
+      mediaPlayer.record(null, false)
     }
   }
 

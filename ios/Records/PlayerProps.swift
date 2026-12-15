@@ -10,7 +10,7 @@ struct PlayerProps: Record {
   @Field var scale: Double = MediaPlayerConstants.defaultPlayerScale
   @Field var contentFit: VideoContentFit = .contain
   @Field var rate: Double = MediaPlayerConstants.defaultPlayerRate
-  @Field var time: Int = MediaPlayerConstants.defaultPlayerTime
+  @Field var startTime: Int = MediaPlayerConstants.defaultPlayerTime
   @Field var volume: Int = MediaPlayerConstants.maxPlayerVolume
   @Field var mute: Bool = false
   @Field var `repeat`: Bool = false

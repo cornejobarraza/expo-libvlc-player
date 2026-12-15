@@ -280,7 +280,7 @@ class MediaPlaybackManager(
         }
 
         override fun onSeekTo(time: Long) {
-          sessionView?.seek(time.toDouble())
+          sessionView?.setTime(time.toDouble())
         }
 
         override fun onRewind() {
