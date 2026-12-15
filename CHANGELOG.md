@@ -10,6 +10,15 @@
 
 ### 💡 Others
 
+## 58.0.36 - 2026-12-15
+
+### 🛠 Breaking changes
+
+- Renamed time to startTime prop
+- Renamed snapshot to takeSnapshot function
+- Changed record into startRecording and stopRecording functions
+- Changed seek into setTime and setPosition functions
+
 ## 58.0.35 - 2026-12-14
 
 ### 🛠 Breaking changes
