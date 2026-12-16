@@ -68,18 +68,20 @@ class MediaPlayer: NSObject {
     )
     vlcDialogProvider!.customRenderer = self
 
-    guard let source = view.source, let url = URL(string: source) else {
+    guard let source = URL(string: view.source!) else {
       view.onEncounteredError(["message": "Invalid source, media could not be set"])
       return
     }
+    let autoplay = view.autoplay
 
-    let media = VLCMedia(url: url)
+    let media = VLCMedia(url: source)
     media!.delegate = self
-    if !view.autoplay { media!.addOption(":start-paused") }
+    if !autoplay { media!.addOption(":start-paused") }
     mediaPlayer!.media = media
     addPlayerSlaves(view.slaves)
-    mediaPlayer!.play()
     attachPlayer()
+    mediaPlayer!.play()
+    if !autoplay { media!.addOption(":no-start-paused") }
 
     firstPlay = true
     shouldInit = false

@@ -25,6 +25,9 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
   const [videoRatio, setVideoRatio] = useState<VideoAspectRatio>(undefined);
   const [warnedChildren, setWarnedChildren] = useState<boolean>(false);
 
+  const nativeProps = parseNativeProps(convertPlayerProps(props));
+  const nativeRef = usePlayerRef(ref, nativeProps);
+
   if (props.fallbackRatio !== fallbackRatio) {
     setFallbackRatio(props.fallbackRatio);
     setVideoRatio(undefined);
@@ -34,9 +37,6 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
     console.warn(CHILDREN_WARNING);
     setWarnedChildren(true);
   }
-
-  const nativeProps = parseNativeProps(convertPlayerProps(props));
-  const nativeRef = usePlayerRef(ref, nativeProps);
 
   const handleESSelected = (tracks: MediaTracks) => {
     const videoTrack = tracks.video.find((track) => track.selected);

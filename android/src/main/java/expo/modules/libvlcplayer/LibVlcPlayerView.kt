@@ -285,10 +285,6 @@ class LibVlcPlayerView(
 
   fun play() {
     player.withPlayerAsync { mediaPlayer ->
-      if (!autoplay) {
-        mediaPlayer.play()
-      }
-
       mediaPlayer.play()
     }
   }

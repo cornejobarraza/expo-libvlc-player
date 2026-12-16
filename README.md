@@ -139,7 +139,7 @@ Make sure to add the `expo-libvlc-player` plugin to your app config.
 | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
 | `supportsBackgroundPlayback` | A boolean to enable background playback support. If `true`, it declares the media playback foreground service with the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions on Android and adds the `audio` mode to the `UIBackgroundModes` on iOS. If `false`, it removes the service on Android and the mode on iOS unless `supportsPictureInPicture` is `true`. If `undefined`, the configuration is not modified | `undefined`                                            |
 | `supportsPictureInPicture`   | A boolean to enable Picture-in-Picture (PiP) support. If `true`, it adds the `android:supportsPictureInPicture` attribute on Android and the `audio` mode to the `UIBackgroundModes` on iOS. If `false`, it removes the attribute on Android and the mode on iOS unless `supportsBackgroundPlayback` is `true`. If `undefined`, the configuration is not modified                                                                        | `undefined`                                            |
-| `localNetworkPermission`     | A string to set the `NSLocalNetworkUsageDescription` permission message on iOS. For sources requiring local network access                                                                                                                                                                                                                                                                                                               | `"Allow $(PRODUCT_NAME) to access your local network"` |
+| `localNetworkPermission`     | A string to set the `NSLocalNetworkUsageDescription` permission message on iOS. Required for sources that need local network access                                                                                                                                                                                                                                                                                                      | `"Allow $(PRODUCT_NAME) to access your local network"` |
 
 ## Usage
 
@@ -173,29 +173,29 @@ See the [Example App](example) for additional usage.
 
 The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the following props:
 
-| Prop               | Description                                                                                                                                       | Default     |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `ref`              | Allows getting a ref to the component instance. See [View functions](#view-functions) for more                                                    | `undefined` |
-| `source`           | Sets the source of the media to be played or `null` to release the player. See [`Source`](src/LibVlcPlayerView.types.ts) for more                 |             |
-| `metadata`         | Sets the metadata used for background playback controls. Defaults to the media metadata. See [`Metadata`](src/LibVlcPlayerView.types.ts) for more | `undefined` |
-| `options`          | Sets the options to initialize the player with. See the [VideoLAN Wiki](https://wiki.videolan.org/VLC_command-line_help/) for more                | `[]`        |
-| `slaves`           | Sets the player audio and subtitle slaves. See [`Slave`](src/LibVlcPlayerView.types.ts) for more                                                  | `[]`        |
-| `tracks`           | Sets the player audio, video, and subtitle tracks. See [`Tracks`](src/LibVlcPlayerView.types.ts) for more                                         | `undefined` |
-| `delays`           | Sets the player audio and subtitle delays in milliseconds. See [`Delays`](src/LibVlcPlayerView.types.ts) for more                                 | `undefined` |
-| `scale`            | Sets the player scaling factor                                                                                                                    | `0`         |
-| `aspectRatio`      | Sets the container aspect ratio. A fallback ratio is required when set to auto. See [`VideoAspectRatio`](src/LibVlcPlayerView.types.ts) for more  | `undefined` |
-| `fallbackRatio`    | Sets the fallback aspect ratio. See [`VideoAspectRatio`](src/LibVlcPlayerView.types.ts) for more                                                  | `undefined` |
-| `contentFit`       | Sets how the video should be scaled to fit in the container. See [`VideoContentFit`](src/LibVlcPlayerView.types.ts) for more                      | `"contain"` |
-| `rate`             | Sets the player playback rate                                                                                                                     | `1`         |
-| `startTime`        | Sets the starting player time in milliseconds                                                                                                     | `0`         |
-| `volume`           | Sets the player volume                                                                                                                            | `100`       |
-| `mute`             | Sets the player volume to zero when set to `true`                                                                                                 | `false`     |
-| `repeat`           | Determines whether the media should repeat once ended                                                                                             | `false`     |
-| `autoplay`         | Determines whether the media should autoplay once created                                                                                         | `true`      |
-| `audioMixingMode`  | Determines how the player will interact with other audio playing in the system. See [`AudioMixingMode`](src/LibVlcPlayerView.types.ts) for more   | `"auto"`    |
-| `keepScreenAwake`  | Determines whether the player should keep the screen awake during video playback                                                                  | `true`      |
-| `playInBackground` | Determines whether the player should allow background playback. Config plugin has to be configured for this to work                               | `false`     |
-| `pictureInPicture` | Determines whether the player should allow Picture-in-Picture (PiP) mode. Config plugin has to be configured for this to work                     | `false`     |
+| Prop               | Description                                                                                                                                          | Default     |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `ref`              | Allows getting a ref to the component instance. See [View functions](#view-functions) for more                                                       | `undefined` |
+| `source`           | Sets the player source. Set to `null` to release the player. See [`Source`](src/LibVlcPlayerView.types.ts) for more                                  |             |
+| `metadata`         | Sets the metadata used for background playback controls. Defaults to the media metadata. See [`Metadata`](src/LibVlcPlayerView.types.ts) for more    | `undefined` |
+| `options`          | Sets the player initialization options. See the [VideoLAN Wiki](https://wiki.videolan.org/VLC_command-line_help/) for more                           | `[]`        |
+| `slaves`           | Sets the player audio and subtitle slaves. See [`Slave`](src/LibVlcPlayerView.types.ts) for more                                                     | `[]`        |
+| `tracks`           | Sets the player audio, video, and subtitle tracks. See [`Tracks`](src/LibVlcPlayerView.types.ts) for more                                            | `undefined` |
+| `delays`           | Sets the player audio and subtitle delays in milliseconds. See [`Delays`](src/LibVlcPlayerView.types.ts) for more                                    | `undefined` |
+| `scale`            | Sets the player scaling factor                                                                                                                       | `0`         |
+| `aspectRatio`      | Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`. See [`VideoAspectRatio`](src/LibVlcPlayerView.types.ts) for more | `undefined` |
+| `fallbackRatio`    | Sets the fallback aspect ratio. See [`VideoAspectRatio`](src/LibVlcPlayerView.types.ts) for more                                                     | `undefined` |
+| `contentFit`       | Sets how the video should be scaled to fit in the container. See [`VideoContentFit`](src/LibVlcPlayerView.types.ts) for more                         | `"contain"` |
+| `rate`             | Sets the player playback rate                                                                                                                        | `1`         |
+| `startTime`        | Sets the player start time in milliseconds                                                                                                           | `0`         |
+| `volume`           | Sets the player volume                                                                                                                               | `100`       |
+| `mute`             | Sets the player volume to zero when set to `true`                                                                                                    | `false`     |
+| `repeat`           | Determines whether the player should repeat                                                                                                          | `false`     |
+| `autoplay`         | Determines whether the player should autoplay                                                                                                        | `true`      |
+| `audioMixingMode`  | Determines how the player should interact with other audio. See [`AudioMixingMode`](src/LibVlcPlayerView.types.ts) for more                          | `"auto"`    |
+| `keepScreenAwake`  | Determines whether the player should keep the screen awake                                                                                           | `true`      |
+| `playInBackground` | Determines whether the player should allow background playback. Config plugin has to be configured for this to work                                  | `false`     |
+| `pictureInPicture` | Determines whether the player should allow Picture-in-Picture (PiP) mode. Config plugin has to be configured for this to work                        | `false`     |
 
 #### Callback props
 

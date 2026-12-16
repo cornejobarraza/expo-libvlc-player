@@ -47,7 +47,7 @@ export type VideoContentFit = "contain" | "cover" | "fill";
 /**
  * - `mixWithOthers`: The player will mix its audio output with other apps
  * - `duckOthers`: The player will lower the volume of other apps if any of the active players is outputting audio
- * - `doNotMix`: The player will pause playback in other apps, even when it's muted
+ * - `doNotMix`: The player will pause playback in other apps, even when it is muted
  * - `auto`: The player will allow other apps to keep playing audio only when it is muted
  */
 export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "doNotMix" | "auto";
@@ -185,9 +185,7 @@ type AspectRatioProps =
     }
   | {
       /**
-       * Sets the container aspect ratio
-       *
-       * @note A fallback ratio is required when set to auto
+       * Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`
        *
        * @default undefined
        */
@@ -292,28 +290,26 @@ export type LibVlcPlayerViewRef = {
   /**
    * Exits Picture-in-Picture (PiP) mode
    *
-   * @platform ios
-   *
    * @returns A promise which resolves to `void`
+   *
+   * @platform ios
    */
   readonly stopPictureInPicture: () => Promise<void>;
 };
 
 export interface PlayerProps {
   /**
-   * Sets the source of the media to be played or `null` to release the player
+   * Sets the player source. Set to `null` to release the player
    */
   source: Source;
   /**
-   * Sets the metadata used for background playback controls
-   *
-   * @note Defaults to the media metadata
+   * Sets the metadata used for background playback controls. Defaults to the media metadata
    *
    * @default undefined
    */
   metadata?: Metadata;
   /**
-   * Sets the options to initialize the player with
+   * Sets the player initialization options
    *
    * @see {@link https://wiki.videolan.org/VLC_command-line_help/ VideoLAN Wiki}
    *
@@ -406,7 +402,7 @@ export interface PlayerProps {
    */
   rate?: number;
   /**
-   * Sets the starting player time in milliseconds
+   * Sets the player start time in milliseconds
    *
    * @default 0
    */
@@ -424,25 +420,25 @@ export interface PlayerProps {
    */
   mute?: boolean;
   /**
-   * Determines whether the media should repeat once ended
+   * Determines whether the player should repeat
    *
    * @default false
    */
   repeat?: boolean;
   /**
-   * Determines whether the media should autoplay once created
+   * Determines whether the player should autoplay
    *
    * @default true
    */
   autoplay?: boolean;
   /**
-   * Determines how the player will interact with other audio playing in the system
+   * Determines how the player should interact with other audio
    *
    * @default "auto"
    */
   audioMixingMode?: AudioMixingMode;
   /**
-   * Determines whether the player should keep the screen awake during video playback
+   * Determines whether the player should keep the screen awake
    *
    * @default true
    */

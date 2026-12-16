@@ -95,6 +95,7 @@ class MediaPlayer(
     libVlcDispatcher = Dispatchers.IO.limitedParallelism(1)
 
     val source = view.source
+    val autoplay = view.autoplay
 
     try {
       URI(source)
@@ -105,12 +106,13 @@ class MediaPlayer(
 
     val media = createMedia(libVlc!!, source!!)
     setMediaListener(media)
-    if (!view.autoplay) media.addOption(":start-paused")
+    if (!autoplay) media.addOption(":start-paused")
     mediaPlayer!!.setMedia(media)
-    media.release()
     addPlayerSlaves(view.slaves)
-    mediaPlayer!!.play()
     attachPlayer()
+    mediaPlayer!!.play()
+    if (!autoplay) media.addOption(":no-start-paused")
+    media.release()
 
     firstPlay = true
     shouldInit = false

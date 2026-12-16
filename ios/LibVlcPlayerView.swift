@@ -247,10 +247,6 @@ class LibVlcPlayerView: ExpoView {
 
   func play() {
     player.withPlayer { mediaPlayer in
-      if !autoplay {
-        mediaPlayer.play()
-      }
-
       mediaPlayer.play()
     }
   }
