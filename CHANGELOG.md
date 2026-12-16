@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.37 - 2026-12-16
+
+### 💡 Others
+
+- Refactored autoplay logic
+
 ## 58.0.36 - 2026-12-15
 
 ### 🛠 Breaking changes
