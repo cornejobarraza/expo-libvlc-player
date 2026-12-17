@@ -690,10 +690,6 @@ private fun MediaPlayer.setPlayerListener() {
             MediaPlayerManager.pictureInPictureManager.refreshPipView(view)
           }
 
-          Event.EndReached -> {
-            view.stop(userStop = false)
-          }
-
           Event.EncounteredError -> {
             view.onEncounteredError(mapOf("message" to "Player encountered an error"))
 
