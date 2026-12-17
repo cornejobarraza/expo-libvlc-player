@@ -10,6 +10,17 @@
 
 ### 💡 Others
 
+## 58.0.39 - 2026-12-17
+
+### 🐛 Bug fixes
+
+- Fixed black screen issue on iOS
+- Fixed repeat logic on Android
+
+### 💡 Others
+
+- Upgraded VLCKit to 4.0.0-b1
+
 ## 58.0.38 - 2026-12-17
 
 ### 🐛 Bug fixes
