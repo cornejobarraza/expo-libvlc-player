@@ -10,6 +10,16 @@
 
 ### 💡 Others
 
+## 58.0.38 - 2026-12-17
+
+### 🐛 Bug fixes
+
+- Fixed background playback on Android
+
+### 💡 Others
+
+- Bumped Expo dependency to 58.1.4
+
 ## 58.0.37 - 2026-12-16
 
 ### 💡 Others
