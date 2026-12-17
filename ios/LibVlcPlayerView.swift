@@ -237,8 +237,8 @@ class LibVlcPlayerView: ExpoView {
   }
 
   func onStartPictureInPicture() {
-    MediaPlayerManager.shared.pictureInPictureManager.addPipView(self)
     onPictureInPictureStart()
+    MediaPlayerManager.shared.pictureInPictureManager.addPipView(self)
   }
 
   func onStopPictureInPicture() {

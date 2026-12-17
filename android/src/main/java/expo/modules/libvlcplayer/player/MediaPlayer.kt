@@ -54,6 +54,8 @@ class MediaPlayer(
       field = value
     }
 
+  var pPausable: Boolean = false
+
   var userStop: Boolean = false
   var firstPlay: Boolean = false
   var shouldInit: Boolean = false
@@ -220,6 +222,7 @@ class MediaPlayer(
     vlcDialog = null
     libVlcDispatcher = null
     sourceFd = null
+    pPausable = false
     userStop = false
     firstPlay = false
     shouldInit = false
@@ -254,7 +257,10 @@ class MediaPlayer(
 
   private fun detachPlayer() {
     detachPlayerView()
-    removePlayerView(video)
+
+    if (view.windowVisibility == View.VISIBLE) {
+      removePlayerView(video)
+    }
   }
 
   private fun attachPlayerView(layout: VLCVideoLayout) {
@@ -666,9 +672,7 @@ private fun MediaPlayer.setPlayerListener() {
             if (type == Event.Stopped) {
               view.onStopped(Unit)
 
-              if (view.windowVisibility == View.VISIBLE) {
-                resetPlayer()
-              }
+              resetPlayer()
 
               if (willRepeat) {
                 view.play()
@@ -706,10 +710,15 @@ private fun MediaPlayer.setPlayerListener() {
 
           Event.SeekableChanged -> {
             view.onSeekableChanged(mapOf("value" to event.getSeekable()))
+            MediaPlayerManager.mediaPlaybackManager.updatePlaybackCapabilities(view)
+            MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
           }
 
           Event.PausableChanged -> {
-            view.onPausableChanged(mapOf("value" to event.getPausable()))
+            pPausable = event.getPausable()
+            view.onPausableChanged(mapOf("value" to pPausable))
+            MediaPlayerManager.mediaPlaybackManager.updatePlaybackCapabilities(view)
+            MediaPlayerManager.pictureInPictureManager.updatePipParams(view)
           }
 
           Event.LengthChanged -> {
@@ -726,12 +735,12 @@ private fun MediaPlayer.setPlayerListener() {
           }
 
           Event.ESSelected -> {
+            view.onESSelected(getMediaTracks())
+
             if (event.getEsChangedType() == IMedia.Track.Type.Video) {
               setContentFit()
               MediaPlayerManager.keepAwakeManager.toggleKeepAwake(view)
             }
-
-            view.onESSelected(getMediaTracks())
           }
 
           Event.RecordChanged -> {
@@ -825,8 +834,8 @@ private fun MediaPlayer.setDialogCallbacks() {
           val prevDialog = vlcDialog
 
           if (prevDialog == dialog) {
-            vlcDialog = null
             view.onDialogCanceled(Unit)
+            vlcDialog = null
           }
         }
       },

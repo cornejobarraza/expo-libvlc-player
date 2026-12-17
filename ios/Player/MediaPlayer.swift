@@ -13,15 +13,15 @@ class MediaPlayer: NSObject {
   private var vlcDialogProvider: VLCDialogProvider?
   private var vlcDialog: VLCDialog?
 
-  private var pLength: Int64?
-  private var pSeekable: Bool?
-  private var pPausable: Bool?
+  private var pLength: Int64 = 0
+  private var pSeekable: Bool = false
+  private var pPausable: Bool = false
+  var snapshotPaths: [String] = []
+
   var userStop: Bool = false
   private var firstPlay: Bool = false
   var shouldInit: Bool = false
   private var shouldInitTime: Bool = false
-
-  var snapshotPaths: [String] = []
 
   var hasVideoSize: Bool {
     guard let video = getVideoTrack()?.video else { return false }
@@ -113,9 +113,10 @@ class MediaPlayer: NSObject {
     mediaPlayer = nil
     vlcDialogProvider = nil
     vlcDialog = nil
-    pLength = nil
-    pSeekable = nil
-    pPausable = nil
+    pLength = 0
+    pSeekable = false
+    pPausable = false
+    snapshotPaths = []
     userStop = false
     firstPlay = false
     shouldInit = false
@@ -321,7 +322,7 @@ class MediaPlayer: NSObject {
   }
 
   func getLength() -> Int64 {
-    pLength ?? 0
+    pLength
   }
 
   private func getMediaTracks() -> MediaTracks {
@@ -502,13 +503,16 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
 
     pSeekable = seekable
     pPausable = pausable
+
+    MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackCapabilities(view)
+    video.updatePipState()
   }
 
   func mediaPlayerLengthChanged(_ length: Int64) {
     view.onLengthChanged(["value": length])
     pLength = length
-    video.updatePipState()
     MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackMetadata(view)
+    video.updatePipState()
   }
 
   func mediaPlayerTrackAdded(_: String, with _: VLCMedia.TrackType) {
@@ -524,12 +528,12 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     selectedId _: String,
     unselectedId _: String
   ) {
+    view.onESSelected(getMediaTracks())
+
     if trackType == .video {
       setContentFit()
       MediaPlayerManager.shared.keepAwakeManager.toggleKeepAwake(view)
     }
-
-    view.onESSelected(getMediaTracks())
   }
 
   func mediaPlayerSnapshot(_: Notification) {
@@ -643,8 +647,8 @@ extension MediaPlayer: VLCCustomDialogRendererProtocol {
     let prevReference = (vlcDialog as? VLCDialog.Dialog)?.reference
 
     if prevReference == reference {
-      vlcDialog = nil
       view.onDialogCanceled()
+      vlcDialog = nil
     }
   }
 }

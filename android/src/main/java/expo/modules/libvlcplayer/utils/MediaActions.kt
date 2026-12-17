@@ -37,10 +37,20 @@ enum class MediaAction(
     fun controls(
       isPlaying: Boolean,
       isSeekable: Boolean,
+      isPausable: Boolean,
     ): List<MediaAction> {
-      val playback = if (isPlaying) PAUSE else PLAY
+      val playback =
+        when {
+          !isPlaying -> PLAY
+          isPausable -> PAUSE
+          else -> null
+        }
 
-      return if (isSeekable) listOf(REWIND, playback, FORWARD) else listOf(playback)
+      return listOfNotNull(
+        REWIND.takeIf { isSeekable },
+        playback,
+        FORWARD.takeIf { isSeekable },
+      )
     }
 
     fun fromIntentAction(

@@ -51,9 +51,9 @@ object MediaPlayerConstants {
   const val ARTWORK_TIMEOUT_MS: Int = 8_000
   val MEDIA_ARTWORK_SCHEMES: Set<String> = setOf("http", "https", "file")
 
-  const val MEDIA_ACTIONS_PLAY_PAUSE: Long =
-    PlaybackState.ACTION_PLAY or
-      PlaybackState.ACTION_PAUSE or
+  const val MEDIA_ACTIONS_PLAY: Long = PlaybackState.ACTION_PLAY
+  const val MEDIA_ACTIONS_PAUSE: Long =
+    PlaybackState.ACTION_PAUSE or
       PlaybackState.ACTION_PLAY_PAUSE
   const val MEDIA_ACTIONS_SEEK: Long =
     PlaybackState.ACTION_SEEK_TO or

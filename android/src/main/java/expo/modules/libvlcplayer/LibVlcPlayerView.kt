@@ -46,6 +46,8 @@ class LibVlcPlayerView(
     get() = player.mediaPlayer
   val video: VLCVideoLayout
     get() = player.video
+  val isPausable: Boolean
+    get() = player.pPausable
 
   val onBuffering by EventDispatcher()
   val onPlaying by EventDispatcher<Unit>()

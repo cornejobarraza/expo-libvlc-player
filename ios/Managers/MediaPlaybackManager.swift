@@ -79,6 +79,10 @@ class MediaPlaybackManager {
     ifSessionView(view) { manager in manager.updatePlaybackMetadata() }
   }
 
+  func updatePlaybackCapabilities(_ view: LibVlcPlayerView) {
+    ifSessionView(view) { manager in manager.setPlaybackState() }
+  }
+
   func updatePlaybackPosition(_ view: LibVlcPlayerView, time: Int64? = nil, rate: Float? = nil) {
     ifSessionView(view) { manager in manager.setPlaybackState(time: time, rate: rate) }
   }
@@ -193,6 +197,7 @@ class MediaPlaybackManager {
   ) {
     let isStopped = player.state == .stopped
     let isSeekable = player.isSeekable
+    let isPausable = player.canPause
     let position = !isStopped ? time ?? player.time.value?.int64Value ?? 0 : 0
     let speed = Double(rate ?? player.rate)
 
@@ -205,6 +210,8 @@ class MediaPlaybackManager {
     commandCenter.changePlaybackPositionCommand.isEnabled = isSeekable
     commandCenter.skipForwardCommand.isEnabled = isSeekable
     commandCenter.skipBackwardCommand.isEnabled = isSeekable
+    commandCenter.pauseCommand.isEnabled = isPausable
+    commandCenter.togglePlayPauseCommand.isEnabled = isPausable
   }
 
   private func addCommandTargets() {

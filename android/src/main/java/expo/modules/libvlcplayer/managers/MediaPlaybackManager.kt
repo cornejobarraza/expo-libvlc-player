@@ -57,6 +57,7 @@ private data class NotificationState(
   val artwork: Bitmap?,
   val isPlaying: Boolean,
   val isSeekable: Boolean,
+  val isPausable: Boolean,
 )
 
 class MediaPlaybackManager(
@@ -174,6 +175,13 @@ class MediaPlaybackManager(
     if (sessionView == view) {
       setPlaybackState()
       updatePlaybackMetadata()
+    }
+  }
+
+  fun updatePlaybackCapabilities(view: LibVlcPlayerView) {
+    if (sessionView == view) {
+      setPlaybackState()
+      updateNotification()
     }
   }
 
@@ -484,12 +492,10 @@ class MediaPlaybackManager(
     val player = mediaPlayer ?: return
 
     val isSeekable = player.isSeekable()
-    val actions =
-      if (isSeekable) {
-        MediaPlayerConstants.MEDIA_ACTIONS_PLAY_PAUSE or MediaPlayerConstants.MEDIA_ACTIONS_SEEK
-      } else {
-        MediaPlayerConstants.MEDIA_ACTIONS_PLAY_PAUSE
-      }
+    val isPausable = sessionView?.isPausable == true
+    var actions = MediaPlayerConstants.MEDIA_ACTIONS_PLAY
+    if (isSeekable) actions = actions or MediaPlayerConstants.MEDIA_ACTIONS_SEEK
+    if (isPausable) actions = actions or MediaPlayerConstants.MEDIA_ACTIONS_PAUSE
     val state =
       when (player.getPlayerState()) {
         IMedia.State.Playing -> PlaybackState.STATE_PLAYING
@@ -535,6 +541,7 @@ class MediaPlaybackManager(
         artwork = artwork,
         isPlaying = player.isPlaying(),
         isSeekable = player.isSeekable(),
+        isPausable = sessionView?.isPausable == true,
       )
 
     if (state != notificationState) {
@@ -574,7 +581,7 @@ class MediaPlaybackManager(
     session: MediaSession,
     state: NotificationState,
   ): Notification {
-    val actions = MediaAction.controls(state.isPlaying, state.isSeekable)
+    val actions = MediaAction.controls(state.isPlaying, state.isSeekable, state.isPausable)
 
     val builder =
       if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {

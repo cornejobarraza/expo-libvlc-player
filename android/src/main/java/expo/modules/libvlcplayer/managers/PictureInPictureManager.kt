@@ -226,9 +226,10 @@ class PictureInPictureManager(
     if (canSetParams) {
       val isPlaying = mediaPlayer?.isPlaying() == true
       val isSeekable = mediaPlayer?.isSeekable() == true
+      val isPausable = pipView?.isPausable == true
 
       val actions =
-        MediaAction.controls(isPlaying, isSeekable).map { action ->
+        MediaAction.controls(isPlaying, isSeekable, isPausable).map { action ->
           getRemoteActions().getValue(action)
         }
       val texture =
