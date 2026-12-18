@@ -30,7 +30,6 @@ import org.videolan.libvlc.util.VLCVideoLayout
 import java.io.File
 import java.io.FileOutputStream
 import java.net.URI
-import kotlin.math.round
 import org.videolan.libvlc.Dialog as VLCDialog
 import org.videolan.libvlc.Media as VLCMedia
 import org.videolan.libvlc.MediaPlayer as VLCMediaPlayer
@@ -553,11 +552,11 @@ class MediaPlayer(
           val height = video?.height ?: 0
           val frameRate =
             if (video != null && video.frameRateDen != 0) {
-              (video.frameRateNum.toDouble() / video.frameRateDen.toDouble()).frameRound()
+              video.frameRateNum.toDouble() / video.frameRateDen.toDouble()
             } else {
               0.0
             }
-          val bitrate = track.bitrate / MediaPlayerConstants.BITS_PER_KILOBIT
+          val bitrate = track.bitrate
           val language = track.language ?: MediaPlayerConstants.UNDETERMINED_LANGUAGE
 
           VideoTrack(
@@ -838,7 +837,3 @@ private fun MediaPlayer.setDialogCallbacks() {
     )
   }
 }
-
-private fun Double.frameRound(
-  precision: Double = MediaPlayerConstants.FRAME_RATE_PRECISION,
-): Double = round(this * precision) / precision

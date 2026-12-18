@@ -351,10 +351,10 @@ class MediaPlayer: NSObject {
       let height = Int(video?.height ?? 0)
       let frameRate = video.map { video in
         video.frameRateDenominator != 0 ?
-          (Double(video.frameRate) / Double(video.frameRateDenominator)).frameRound() :
+          Double(video.frameRate) / Double(video.frameRateDenominator) :
           0.0
       } ?? 0.0
-      let bitrate = Int(track.bitrate) / MediaPlayerConstants.bitsPerKilobit
+      let bitrate = Int(track.bitrate)
       let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
 
       return VideoTrack(
@@ -650,11 +650,5 @@ extension MediaPlayer: VLCCustomDialogRendererProtocol {
       view.onDialogCanceled()
       vlcDialog = nil
     }
-  }
-}
-
-private extension Double {
-  func frameRound(_ precision: Double = MediaPlayerConstants.frameRatePrecision) -> Double {
-    (self * precision).rounded() / precision
   }
 }

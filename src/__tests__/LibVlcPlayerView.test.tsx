@@ -125,7 +125,7 @@ const MEDIA_TRACKS: MediaTracks = {
       width: 1920,
       height: 1080,
       frameRate: 30,
-      bitrate: 5_000,
+      bitrate: 5_000_000,
       selected: true,
     },
   ],

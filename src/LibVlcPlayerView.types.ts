@@ -116,7 +116,7 @@ export interface VideoTrack {
   height: number;
   frameRate: number;
   /**
-   * Value in kilobits per second
+   * Value in bits per second
    */
   bitrate: number;
   selected: boolean;
