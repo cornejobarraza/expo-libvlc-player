@@ -91,7 +91,7 @@ class MediaPlayer(
   private fun createPlayer() {
     libVlc = LibVLC(context, view.options)
     setDialogCallbacks()
-    mediaPlayer = VLCMediaPlayer(libVlc!!)
+    mediaPlayer = MediaPlayerCompat(libVlc!!)
     setPlayerListener()
     libVlcDispatcher = Dispatchers.IO.limitedParallelism(1)
 
