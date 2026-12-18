@@ -6,8 +6,8 @@ export function useBoolean(value: boolean) {
   const [bool, setBool] = useState<boolean>(value);
 
   useEffect(() => {
-    if (!bool) return;
-    const timeout = setTimeout(() => setBool(false), DEFAULT_TIMEOUT);
+    const handler = () => setBool((prev) => (prev ? false : prev));
+    const timeout = setTimeout(handler, DEFAULT_TIMEOUT);
     return () => clearTimeout(timeout);
   }, [bool]);
 

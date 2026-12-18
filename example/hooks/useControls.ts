@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from "react";
 
 const HIDE_DELAY = 3_000;
 
-export function useControls(fullscreen?: boolean) {
-  const [isVisible, setIsVisible] = useState<boolean>(false);
+export function useControls() {
+  const [visible, setVisible] = useState<boolean>(false);
 
   const timeoutRef = useRef<number>(undefined);
 
@@ -13,28 +13,24 @@ export function useControls(fullscreen?: boolean) {
     };
   }, []);
 
-  const hide = () => {
+  const show = () => {
     clearTimeout(timeoutRef.current);
-    setIsVisible(false);
+    setVisible(true);
+    timeoutRef.current = setTimeout(hide, HIDE_DELAY);
   };
 
-  const show = () => {
-    if (fullscreen) {
-      clearTimeout(timeoutRef.current);
-      setIsVisible(true);
-      timeoutRef.current = setTimeout(hide, HIDE_DELAY);
-    }
+  const hide = () => {
+    clearTimeout(timeoutRef.current);
+    setVisible(false);
   };
 
   const toggle = () => {
-    if (isVisible) {
+    if (visible) {
       hide();
     } else {
       show();
     }
   };
-
-  const visible = !fullscreen || isVisible;
 
   return { visible, show, toggle };
 }

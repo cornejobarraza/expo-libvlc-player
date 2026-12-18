@@ -29,7 +29,7 @@ import {
   PLAYER_SEEK_STEP,
   PLAYER_VOLUME_STEP,
 } from "./constants";
-import { type ControlProps, type PlayerProps } from "./types";
+import { type HeaderProps, type PlayerControl, type PlayerProps } from "./types";
 import { useBoolean } from "../hooks/useBoolean";
 import { useControls } from "../hooks/useControls";
 
@@ -40,7 +40,6 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
   const [playing, setPlaying] = useState<boolean>(false);
   const [backgrounded, setBackgrounded] = useState<boolean>(false);
   const [parsing, setParsing] = useBoolean(true);
-
   const [time, setTime] = useState<number>(PLAYER_DEFAULT_TIME);
   const [volume, setVolume] = useState<number>(PLAYER_MAX_VOLUME);
   const [video, setVideo] = useState<VideoTrack | null>(null);
@@ -48,32 +47,13 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
 
   const playerRef = useRef<LibVlcPlayerViewRef>(null);
   const insets = useSafeAreaInsets();
+  const controls = useControls();
 
-  const header = (
-    <View style={styles.header}>
-      {!parsing ? (
-        <Fragment>
-          <Text style={styles.title} numberOfLines={1}>
-            {metadata?.title || "Media Player"}
-          </Text>
-          <Text style={styles.artist} numberOfLines={1}>
-            {metadata?.artist || "Powered by LibVLC"}
-          </Text>
-        </Fragment>
-      ) : (
-        <Fragment>
-          <Text.Loading style={{ width: "50%", height: styles.title.lineHeight }} />
-          <Text.Loading style={{ width: "75%", height: styles.artist.lineHeight }} />
-        </Fragment>
-      )}
-    </View>
-  );
-
-  const playerControls: ControlProps[] = [
+  const playerControls: PlayerControl[] = [
     {
       name: "backward.fill",
-      onPress: () => {
-        playerRef.current?.setTime(time - PLAYER_SEEK_STEP);
+      onPress: (player) => {
+        player?.setTime(time - PLAYER_SEEK_STEP);
       },
     },
     {
@@ -84,15 +64,15 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
     },
     {
       name: playing ? "pause.fill" : "play.fill",
-      onPress: () => {
-        playerRef.current?.[playing ? "pause" : "play"]();
+      onPress: (player) => {
+        player?.[playing ? "pause" : "play"]();
         setBackgrounded(false);
       },
     },
     {
       name: "stop.fill",
-      onPress: () => {
-        playerRef.current?.stop();
+      onPress: (player) => {
+        player?.stop();
       },
     },
     {
@@ -103,25 +83,24 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
     },
     {
       name: "forward.fill",
-      onPress: () => {
-        playerRef.current?.setTime(time + PLAYER_SEEK_STEP);
+      onPress: (player) => {
+        player?.setTime(time + PLAYER_SEEK_STEP);
       },
     },
   ];
 
+  const posterSource = typeof poster === "string" ? { uri: poster } : poster;
   const hasVideo = video != null && video.width > 0 && video.height > 0;
   const hasBackgroundPause = !playing && backgrounded;
   const hasDefaultTime = time === PLAYER_DEFAULT_TIME;
   const showPoster = !hasVideo || hasBackgroundPause || hasDefaultTime;
-  const posterSource = typeof poster === "string" ? { uri: poster } : poster;
 
-  const controls = useControls(fullscreen);
-  const animation = controls.visible ? animations.enter : animations.exit;
-  const controlsAnimation = fullscreen && animation;
+  const controlsVisible = !fullscreen || controls.visible;
+  const controlsAnimation = fullscreen && (controls.visible ? animations.enter : animations.exit);
 
   return (
     <View style={[styles.player, fullscreen && styles.fullscreen]}>
-      {!fullscreen && header}
+      {!fullscreen && <Header metadata={metadata} parsing={parsing} />}
       <View style={styles.container}>
         <LayoutAnimationConfig skipEntering>
           {showPoster && (
@@ -213,9 +192,9 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
               styles.heading,
               { paddingTop: insets.top, paddingLeft: insets.left, paddingRight: insets.right },
               controlsAnimation,
-              !controls.visible && animations.raised,
+              !controlsVisible && animations.raised,
             ]}>
-            {header}
+            <Header metadata={metadata} parsing={parsing} />
           </Animated.View>
         </Fragment>
       )}
@@ -225,16 +204,19 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           styles.controls,
           fullscreen && styles.overlay,
           fullscreen && { paddingBottom: insets.bottom },
-          !controls.visible && styles.disabled,
+          !controlsVisible && styles.disabled,
         ]}
-        onTouchStart={controls.show}>
-        {/* eslint-disable-next-line react-hooks/refs */}
+        onTouchStart={fullscreen ? controls.show : undefined}>
         {playerControls.map(({ name, onPress }) => (
           <Animated.View
             key={name}
-            style={[controlsAnimation, !controls.visible && animations.lowered]}>
+            style={[controlsAnimation, !controlsVisible && animations.lowered]}>
             {!parsing ? (
-              <Control name={name} translucent={fullscreen} onPress={onPress} />
+              <Control
+                name={name}
+                translucent={fullscreen}
+                onPress={() => onPress(playerRef.current)}
+              />
             ) : (
               <Control.Loading />
             )}
@@ -244,6 +226,26 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
     </View>
   );
 };
+
+const Header = ({ metadata, parsing }: HeaderProps) => (
+  <View style={styles.header}>
+    {!parsing ? (
+      <Fragment>
+        <Text style={styles.title} numberOfLines={1}>
+          {metadata?.title || "Media Player"}
+        </Text>
+        <Text style={styles.artist} numberOfLines={1}>
+          {metadata?.artist || "Powered by LibVLC"}
+        </Text>
+      </Fragment>
+    ) : (
+      <Fragment>
+        <Text.Loading style={{ width: "50%", height: styles.title.lineHeight }} />
+        <Text.Loading style={{ width: "75%", height: styles.artist.lineHeight }} />
+      </Fragment>
+    )}
+  </View>
+);
 
 const animations = css.create({
   enter: {

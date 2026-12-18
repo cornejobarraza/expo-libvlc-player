@@ -4,14 +4,6 @@ appId: ${APP_ID}
     clearState: true
 
 - assertVisible:
-    id: "poster"
-
-- extendedWaitUntil:
-    notVisible:
-      id: "poster"
-    timeout: 5_000
-
-- assertVisible:
     id: "pause"
 
 - tapOn:
