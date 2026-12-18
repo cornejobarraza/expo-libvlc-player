@@ -10,6 +10,16 @@
 
 ### 💡 Others
 
+## 58.0.40 - 2026-12-18
+
+### 🛠 Breaking changes
+
+- Changed VideoTrack bitrate from kbps to bps
+
+### 💡 Others
+
+- Removed VideoTrack frameRate rounding
+
 ## 58.0.39 - 2026-12-17
 
 ### 🐛 Bug fixes
