@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.41 - 2026-12-18
+
+### 🐛 Bug fixes
+
+- Fixed recording event on Android
+
 ## 58.0.40 - 2026-12-18
 
 ### 🛠 Breaking changes
