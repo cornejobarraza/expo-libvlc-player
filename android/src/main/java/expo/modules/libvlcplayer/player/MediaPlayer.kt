@@ -53,12 +53,12 @@ class MediaPlayer(
       field = value
     }
 
+  private var pStartTime: Long = 0L
   var pPausable: Boolean = false
 
-  var userStop: Boolean = false
   var firstPlay: Boolean = false
+  var skipRepeat: Boolean = false
   var shouldInit: Boolean = false
-  private var shouldInitTime: Boolean = false
 
   val hasVideoSize: Boolean
     get() {
@@ -115,9 +115,9 @@ class MediaPlayer(
     if (!autoplay) media.addOption(":no-start-paused")
     media.release()
 
+    pStartTime = view.startTime
     firstPlay = true
     shouldInit = false
-    shouldInitTime = true
   }
 
   private fun createMedia(
@@ -221,11 +221,11 @@ class MediaPlayer(
     vlcDialog = null
     libVlcDispatcher = null
     sourceFd = null
+    pStartTime = 0L
     pPausable = false
-    userStop = false
     firstPlay = false
+    skipRepeat = false
     shouldInit = false
-    shouldInitTime = false
     MediaPlayerManager.audioFocusManager.updateAudioFocus()
     MediaPlayerManager.keepAwakeManager.deactivate(view)
   }
@@ -320,15 +320,9 @@ class MediaPlayer(
   fun setupPlayer() {
     view.post {
       mediaPlayer?.let { player ->
-        val initialTime =
-          if (shouldInitTime) {
-            view.startTime
-          } else {
-            0L
-          }
         player.setScale(view.scale.toFloat())
         player.setRate(view.rate.toFloat())
-        if (initialTime > 0) player.setTime(initialTime)
+        if (pStartTime > 0) player.setTime(pStartTime)
 
         // Negative volume workaround
         retryUntil {
@@ -347,11 +341,11 @@ class MediaPlayer(
 
         MediaPlayerManager.mediaPlaybackManager.updatePlaybackPosition(
           view,
-          time = initialTime.takeIf { time -> time > 0 },
+          time = pStartTime.takeIf { time -> time > 0 },
           rate = view.rate.toFloat(),
         )
 
-        shouldInitTime = false
+        pStartTime = 0L
       }
     }
   }
@@ -648,7 +642,7 @@ private fun MediaPlayer.setPlayerListener() {
           Event.Paused,
           Event.Stopped,
           -> {
-            val willRepeat = type == Event.Stopped && view.repeat && !userStop
+            val willRepeat = type == Event.Stopped && view.repeat && !skipRepeat
 
             if (type == Event.Playing) {
               view.onPlaying(Unit)
@@ -661,7 +655,7 @@ private fun MediaPlayer.setPlayerListener() {
                 firstPlay = false
               }
 
-              userStop = false
+              skipRepeat = false
             }
 
             if (type == Event.Paused) {
@@ -670,7 +664,6 @@ private fun MediaPlayer.setPlayerListener() {
 
             if (type == Event.Stopped) {
               view.onStopped(Unit)
-
               resetPlayer()
 
               if (willRepeat) {
@@ -691,8 +684,7 @@ private fun MediaPlayer.setPlayerListener() {
 
           Event.EncounteredError -> {
             view.onEncounteredError(mapOf("message" to "Player encountered an error"))
-
-            view.stop()
+            skipRepeat = true
           }
 
           Event.TimeChanged -> {

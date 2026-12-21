@@ -297,8 +297,8 @@ class LibVlcPlayerView(
     }
   }
 
-  fun stop(userStop: Boolean = true) {
-    player.userStop = userStop
+  fun stop() {
+    player.skipRepeat = true
 
     player.withPlayerAsync { mediaPlayer ->
       if (!mediaPlayer.isReleased) {

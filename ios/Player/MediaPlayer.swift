@@ -14,14 +14,14 @@ class MediaPlayer: NSObject {
   private var vlcDialog: VLCDialog?
 
   private var pLength: Int64 = 0
+  private var pStartTime: Int = 0
   private var pSeekable: Bool = false
   private var pPausable: Bool = false
-  var snapshotPaths: [String] = []
 
-  var userStop: Bool = false
   private var firstPlay: Bool = false
+  var skipRepeat: Bool = false
   var shouldInit: Bool = false
-  private var shouldInitTime: Bool = false
+  var snapshotPaths: [String] = []
 
   var hasVideoSize: Bool {
     guard let video = getVideoTrack()?.video else { return false }
@@ -83,9 +83,9 @@ class MediaPlayer: NSObject {
     mediaPlayer!.play()
     if !autoplay { media!.addOption(":no-start-paused") }
 
+    pStartTime = view.startTime
     firstPlay = true
     shouldInit = false
-    shouldInitTime = true
   }
 
   func addPlayerSlaves(_ slaves: [Slave]) {
@@ -114,13 +114,13 @@ class MediaPlayer: NSObject {
     vlcDialogProvider = nil
     vlcDialog = nil
     pLength = 0
+    pStartTime = 0
     pSeekable = false
     pPausable = false
-    snapshotPaths = []
-    userStop = false
     firstPlay = false
+    skipRepeat = false
     shouldInit = false
-    shouldInitTime = false
+    snapshotPaths = []
     MediaPlayerManager.shared.audioSessionManager.setAppropriateAudioSession()
     MediaPlayerManager.shared.keepAwakeManager.deactivate(viewID)
   }
@@ -152,12 +152,9 @@ class MediaPlayer: NSObject {
       guard let self else { return }
 
       if let player = mediaPlayer {
-        let initialTime = shouldInitTime ?
-          view.startTime :
-          0
         player.scaleFactor = Float(view.scale)
         player.rate = Float(view.rate)
-        if initialTime > 0 { player.time = VLCTime(number: NSNumber(value: initialTime)) }
+        if pStartTime > 0 { player.time = VLCTime(number: NSNumber(value: pStartTime)) }
 
         // Negative volume workaround
         retryUntil { [weak self] _ in
@@ -180,11 +177,11 @@ class MediaPlayer: NSObject {
 
         MediaPlayerManager.shared.mediaPlaybackManager.updatePlaybackPosition(
           view,
-          time: initialTime > 0 ? Int64(initialTime) : nil,
+          time: pStartTime > 0 ? Int64(pStartTime) : nil,
           rate: Float(view.rate)
         )
 
-        shouldInitTime = false
+        pStartTime = 0
       }
     }
   }
@@ -427,7 +424,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
     case .playing,
          .paused,
          .stopped:
-      let willRepeat = newState == .stopped && view.repeat && !userStop
+      let willRepeat = newState == .stopped && view.repeat && !skipRepeat
 
       if newState == .playing {
         view.onPlaying()
@@ -440,7 +437,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
           firstPlay = false
         }
 
-        userStop = false
+        skipRepeat = false
       }
 
       if newState == .paused {
@@ -467,8 +464,7 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
       video.updatePipState()
     case .error:
       view.onEncounteredError(["message": "Player encountered an error"])
-
-      view.stop()
+      skipRepeat = true
     default:
       break
     }
@@ -483,7 +479,6 @@ extension MediaPlayer: VLCMediaPlayerDelegate {
 
     view.onTimeChanged(["value": player.time.value?.int64Value ?? 0])
     view.onPositionChanged(["value": player.position])
-
     video.updatePipState()
   }
 

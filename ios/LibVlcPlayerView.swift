@@ -257,8 +257,8 @@ class LibVlcPlayerView: ExpoView {
     }
   }
 
-  func stop(userStop: Bool = true) {
-    player.userStop = userStop
+  func stop() {
+    player.skipRepeat = true
 
     player.withPlayer { mediaPlayer in
       mediaPlayer.stop()
