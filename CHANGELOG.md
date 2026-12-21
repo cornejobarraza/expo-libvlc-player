@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.42 - 2026-12-21
+
+### 🐛 Bug fixes
+
+- Fixed source after mount on Android
+
 ## 58.0.41 - 2026-12-18
 
 ### 🐛 Bug fixes
