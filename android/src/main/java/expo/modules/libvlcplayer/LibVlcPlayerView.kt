@@ -40,6 +40,8 @@ class LibVlcPlayerView(
   context: Context,
   appContext: AppContext,
 ) : ExpoView(context, appContext) {
+  override val shouldUseAndroidLayout: Boolean = true
+
   private val player: MediaPlayer = MediaPlayer(this)
 
   val mediaPlayer: VLCMediaPlayer?
