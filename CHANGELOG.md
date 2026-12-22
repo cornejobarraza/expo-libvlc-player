@@ -10,6 +10,17 @@
 
 ### 💡 Others
 
+## 58.0.43 - 2026-12-23
+
+### 🐛 Bug fixes
+
+- Fixed recording path payload on Android
+- Updated snapshot path payload
+
+### 💡 Others
+
+- Bumped Expo dependency to 58.1.5
+
 ## 58.0.42 - 2026-12-21
 
 ### 🐛 Bug fixes
