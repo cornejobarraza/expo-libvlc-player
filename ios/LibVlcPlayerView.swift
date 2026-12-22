@@ -330,8 +330,10 @@ class LibVlcPlayerView: ExpoView {
     dateFormatter.locale = Locale(identifier: "en_US_POSIX")
     dateFormatter.dateFormat = "yyyy-MM-dd-HH'h'mm'm'ss's'"
     let timestamp = dateFormatter.string(from: Date())
-    let title = self.player.getMetadata().title ?? ""
-    let fileName = "vlc-snapshot-\(timestamp)-\(title)".sanitizeFileName() + ".png"
+    let media = player.media
+    let title = media?.metaData.title ?? ""
+    let nowPlaying = media?.metaData.nowPlaying ?? ""
+    let fileName = "vlc-snapshot-\(timestamp)-\(title)-\(nowPlaying)".sanitizeFileName() + ".png"
     let snapshotPath = (path as NSString).appendingPathComponent(fileName)
 
     self.player.snapshotPaths.append(snapshotPath)

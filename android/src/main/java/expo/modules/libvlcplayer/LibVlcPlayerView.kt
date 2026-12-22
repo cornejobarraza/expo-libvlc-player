@@ -23,6 +23,7 @@ import expo.modules.libvlcplayer.records.PlayerProps
 import expo.modules.libvlcplayer.records.Slave
 import expo.modules.libvlcplayer.records.Tracks
 import expo.modules.libvlcplayer.utils.MediaAction
+import org.videolan.libvlc.interfaces.IMedia
 import org.videolan.libvlc.util.VLCVideoLayout
 import java.io.File
 import java.io.FileOutputStream
@@ -390,17 +391,23 @@ class LibVlcPlayerView(
   ): String {
     val simpleDateFormat = SimpleDateFormat("yyyy-MM-dd-HH'h'mm'm'ss's'", Locale.US)
     val timestamp = simpleDateFormat.format(Calendar.getInstance().time)
-    val title = player.getMetadata().title ?: ""
-    val fileName = "vlc-snapshot-$timestamp-$title".sanitizeFileName() + ".png"
+    val media = mediaPlayer?.getMedia()
+    val title = media?.getMeta(IMedia.Meta.Title) ?: ""
+    val nowPlaying = media?.getMeta(IMedia.Meta.NowPlaying) ?: ""
+    val fileName = "vlc-snapshot-$timestamp-$title-$nowPlaying".sanitizeFileName() + ".png"
     val file = File(path, fileName)
     val saved =
       try {
         FileOutputStream(file).use { stream ->
           bitmap.compress(Bitmap.CompressFormat.PNG, 100, stream)
         }
+      } catch (_: OutOfMemoryError) {
+        false
       } catch (_: Exception) {
         false
       }
+
+    media?.release()
 
     if (!saved) {
       file.delete()
@@ -412,7 +419,7 @@ class LibVlcPlayerView(
 
   fun startRecording(path: String) {
     player.withPlayer(message = "Media could not be recorded") { mediaPlayer ->
-      mediaPlayer.record(path, true)
+      mediaPlayer.record(File(path).path, true)
     }
   }
 
