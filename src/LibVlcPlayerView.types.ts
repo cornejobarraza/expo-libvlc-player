@@ -291,8 +291,6 @@ export type LibVlcPlayerViewRef = {
   /**
    * Enters Picture-in-Picture (PiP) mode.
    *
-   * @note Config plugin has to be configured for this to work.
-   *
    * @returns A promise which resolves to `void`
    */
   readonly startPictureInPicture: () => Promise<void>;

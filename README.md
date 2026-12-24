@@ -100,7 +100,11 @@ Rebuild your app after changing these options. The plugin accepts the following 
 
 ### Bare React Native projects
 
-Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package, then apply the following changes by hand.
+Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package.
+
+```sh
+npm install expo
+```
 
 #### Android
 
@@ -250,21 +254,21 @@ The `LibVlcPlayerView` extends React Native `ViewProps` and accepts the followin
 
 The `LibVlcPlayerViewRef` exposes the following functions:
 
-| Function                  | Parameters                                                                                                                                                                                  | Description                                                                                | Returns         |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ | --------------- |
-| `play()`                  |                                                                                                                                                                                             | Starts playback of the current player.                                                     | `Promise<void>` |
-| `pause()`                 |                                                                                                                                                                                             | Pauses playback of the current player.                                                     | `Promise<void>` |
-| `stop()`                  |                                                                                                                                                                                             | Stops playback of the current player.                                                      | `Promise<void>` |
-| `setTime()`               | `time: number` — Must be a time in milliseconds                                                                                                                                             | Sets the time of the current player.                                                       | `Promise<void>` |
-| `setPosition()`           | `position: number` — Must be a position from `0` to `1`                                                                                                                                     | Sets the position of the current player.                                                   | `Promise<void>` |
-| `takeSnapshot()`          | `path: string` — Must be a valid directory                                                                                                                                                  | Takes a snapshot of the current media.                                                     | `Promise<void>` |
-| `startRecording()`        | `path: string` — Must be a valid directory                                                                                                                                                  | Starts recording the current media.                                                        | `Promise<void>` |
-| `stopRecording()`         |                                                                                                                                                                                             | Stops recording the current media.                                                         | `Promise<void>` |
-| `postAction()`            | <code>action: <a href="src/LibVlcPlayerView.types.ts">DialogAction</a></code> — Which dialog action to perform                                                                              | Posts an answer to a question dialog.                                                      | `Promise<void>` |
-| `postLogin()`             | <div><code>username: string</code> — Can't be empty</div><div><code>password?: string</code> — Can be empty</div><div><code>store?: boolean</code> — Whether to store the credentials</div> | Posts a username and password to a login dialog.                                           | `Promise<void>` |
-| `dismiss()`               |                                                                                                                                                                                             | Dismisses the current dialog.                                                              | `Promise<void>` |
-| `startPictureInPicture()` |                                                                                                                                                                                             | Enters Picture-in-Picture (PiP) mode. Config plugin has to be configured for this to work. | `Promise<void>` |
-| `stopPictureInPicture()`  |                                                                                                                                                                                             | Exits Picture-in-Picture (PiP) mode on iOS.                                                | `Promise<void>` |
+| Function                  | Parameters                                                                                                                                                                                  | Description                                      | Returns         |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ | --------------- |
+| `play()`                  |                                                                                                                                                                                             | Starts playback of the current player.           | `Promise<void>` |
+| `pause()`                 |                                                                                                                                                                                             | Pauses playback of the current player.           | `Promise<void>` |
+| `stop()`                  |                                                                                                                                                                                             | Stops playback of the current player.            | `Promise<void>` |
+| `setTime()`               | `time: number` — Must be a time in milliseconds                                                                                                                                             | Sets the time of the current player.             | `Promise<void>` |
+| `setPosition()`           | `position: number` — Must be a position from `0` to `1`                                                                                                                                     | Sets the position of the current player.         | `Promise<void>` |
+| `takeSnapshot()`          | `path: string` — Must be a valid directory                                                                                                                                                  | Takes a snapshot of the current media.           | `Promise<void>` |
+| `startRecording()`        | `path: string` — Must be a valid directory                                                                                                                                                  | Starts recording the current media.              | `Promise<void>` |
+| `stopRecording()`         |                                                                                                                                                                                             | Stops recording the current media.               | `Promise<void>` |
+| `postAction()`            | <code>action: <a href="src/LibVlcPlayerView.types.ts">DialogAction</a></code> — Which dialog action to perform                                                                              | Posts an answer to a question dialog.            | `Promise<void>` |
+| `postLogin()`             | <div><code>username: string</code> — Can't be empty</div><div><code>password?: string</code> — Can be empty</div><div><code>store?: boolean</code> — Whether to store the credentials</div> | Posts a username and password to a login dialog. | `Promise<void>` |
+| `dismiss()`               |                                                                                                                                                                                             | Dismisses the current dialog.                    | `Promise<void>` |
+| `startPictureInPicture()` |                                                                                                                                                                                             | Enters Picture-in-Picture (PiP) mode.            | `Promise<void>` |
+| `stopPictureInPicture()`  |                                                                                                                                                                                             | Exits Picture-in-Picture (PiP) mode on iOS.      | `Promise<void>` |
 
 ### Module functions
 

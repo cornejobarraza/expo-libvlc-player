@@ -21,7 +21,9 @@ class LibVlcPlayerModule : Module() {
         MediaPlayerManager.pictureInPictureManager.isPictureInPictureSupported()
       }
 
-      AsyncFunction("triggerNetworkAlert") {}
+      AsyncFunction("triggerNetworkAlert") {
+        // This is a no-op on Android
+      }
 
       OnCreate {
         MediaPlayerManager.onModuleCreate(appContext)
@@ -210,7 +212,9 @@ class LibVlcPlayerModule : Module() {
           view.startPictureInPicture()
         }
 
-        AsyncFunction("stopPictureInPicture") {}
+        AsyncFunction("stopPictureInPicture") {
+          // This is a no-op on Android
+        }
       }
     }
 }
