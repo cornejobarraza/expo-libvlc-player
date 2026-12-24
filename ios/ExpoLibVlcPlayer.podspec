@@ -9,7 +9,7 @@ Pod::Spec.new do |s|
   s.author           = package["author"]
   s.license          = package["license"]
   s.homepage         = package["homepage"]
-  s.source           = { git: "https://github.com/cornejobarraza/expo-libvlc-player" }
+  s.source           = { git: "https://github.com/cornejobarraza/expo-libvlc-player.git" }
   s.summary          = package["description"]
   s.static_framework = true
 

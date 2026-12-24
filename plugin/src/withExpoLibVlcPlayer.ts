@@ -12,21 +12,21 @@ import { getPodLine } from "./utils/podfile";
 
 export interface WithExpoLibVlcPlayerProps {
   /**
-   * A boolean to enable background playback support
+   * A boolean to enable background playback support.
    *
    * @default undefined
    */
   supportsBackgroundPlayback?: boolean;
   /**
-   * A boolean to enable Picture-in-Picture (PiP) support
+   * A boolean to enable Picture-in-Picture (PiP) support.
    *
    * @default undefined
    */
   supportsPictureInPicture?: boolean;
   /**
-   * A string to set the `NSLocalNetworkUsageDescription` permission message
+   * A string to set the `NSLocalNetworkUsageDescription` permission message.
    *
-   * @note Required for sources that need local network access
+   * @note Required for sources that need local network access.
    *
    * @default "Allow $(PRODUCT_NAME) to access your local network"
    *

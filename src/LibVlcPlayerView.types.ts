@@ -21,34 +21,43 @@ export interface Slave {
 }
 
 export interface Tracks {
+  /**
+   * Track ID or `-1` to disable
+   */
   audio?: number;
+  /**
+   * Track ID or `-1` to disable
+   */
   video?: number;
+  /**
+   * Track ID or `-1` to disable
+   */
   subtitle?: number;
 }
 
 export interface Delays {
   /**
-   * Value in milliseconds
+   * Value in milliseconds.
    */
   audio?: number;
   /**
-   * Value in milliseconds
+   * Value in milliseconds.
    */
   subtitle?: number;
 }
 
 /**
- * - `contain`: The video maintains its aspect ratio and fits inside the container, with possible letterboxing/pillarboxing
- * - `cover`: The video maintains its aspect ratio and covers the entire container, potentially cropping some portions
- * - `fill`: The video stretches/squeezes to completely fill the container, potentially causing distortion
+ * - `contain`: the video maintains its aspect ratio and fits inside the container, with possible letterboxing/pillarboxing.
+ * - `cover`: the video maintains its aspect ratio and covers the entire container, potentially cropping some portions.
+ * - `fill`: the video stretches/squeezes to completely fill the container, potentially causing distortion.
  */
 export type VideoContentFit = "contain" | "cover" | "fill";
 
 /**
- * - `mixWithOthers`: The player will mix its audio output with other apps
- * - `duckOthers`: The player will lower the volume of other apps if any of the active players is outputting audio
- * - `doNotMix`: The player will pause playback in other apps, even when it is muted
- * - `auto`: The player will allow other apps to keep playing audio only when it is muted
+ * - `mixWithOthers`: the player will mix its audio output with other apps.
+ * - `duckOthers`: the player will lower the volume of other apps if any of the active players is outputting audio.
+ * - `doNotMix`: the player will pause playback in other apps, even when it is muted.
+ * - `auto`: the player will allow other apps to keep playing audio only when it is muted.
  */
 export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "doNotMix" | "auto";
 
@@ -56,7 +65,7 @@ export type VideoAspectRatio = `${number}:${number}` | `${number}/${number}` | n
 
 export interface Buffering {
   /**
-   * Value from `0` to `1`
+   * Value from `0` to `1`.
    */
   value: number;
 }
@@ -67,14 +76,14 @@ export interface Error {
 
 export interface Time {
   /**
-   * Value in milliseconds
+   * Value in milliseconds.
    */
   value: number;
 }
 
 export interface Position {
   /**
-   * Value from `0` to `1`
+   * Value from `0` to `1`.
    */
   value: number;
 }
@@ -89,7 +98,7 @@ export interface Pausable {
 
 export interface Length {
   /**
-   * Value in milliseconds
+   * Value in milliseconds.
    */
   value: number;
 }
@@ -98,7 +107,7 @@ export interface AudioTrack {
   id: number;
   name: string;
   /**
-   * Language code or `"und"` when undetermined
+   * Language code or `"und"` when undetermined.
    */
   language: string;
   channels: number;
@@ -109,14 +118,14 @@ export interface VideoTrack {
   id: number;
   name: string;
   /**
-   * Language code or `"und"` when undetermined
+   * Language code or `"und"` when undetermined.
    */
   language: string;
   width: number;
   height: number;
   frameRate: number;
   /**
-   * Value in bits per second
+   * Value in bits per second.
    */
   bitrate: number;
   selected: boolean;
@@ -126,7 +135,7 @@ export interface SubtitleTrack {
   id: number;
   name: string;
   /**
-   * Language code or `"und"` when undetermined
+   * Language code or `"und"` when undetermined.
    */
   language: string;
   selected: boolean;
@@ -140,14 +149,14 @@ export interface MediaTracks {
 
 export interface Snapshot {
   /**
-   * Path of the file
+   * Path of the file.
    */
   path: string;
 }
 
 export interface Recording {
   /**
-   * Path of the file or `null` when recording
+   * Path of the file or `null` when recording.
    */
   path: string | null;
 }
@@ -167,7 +176,7 @@ export interface Dialog {
 
 export interface Progress {
   /**
-   * Value from `0` to `1`
+   * Value from `0` to `1`.
    */
   value: number;
 }
@@ -175,23 +184,23 @@ export interface Progress {
 type AspectRatioProps =
   | {
       /**
-       * Sets the container aspect ratio
+       * Sets the container aspect ratio.
        */
       aspectRatio: "auto";
       /**
-       * Sets the fallback aspect ratio
+       * Sets the fallback aspect ratio.
        */
       fallbackRatio: VideoAspectRatio;
     }
   | {
       /**
-       * Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`
+       * Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`.
        *
        * @default undefined
        */
       aspectRatio?: VideoAspectRatio;
       /**
-       * Sets the fallback aspect ratio
+       * Sets the fallback aspect ratio.
        *
        * @default undefined
        */
@@ -200,25 +209,25 @@ type AspectRatioProps =
 
 export type LibVlcPlayerViewRef = {
   /**
-   * Starts playback of the current player
+   * Starts playback of the current player.
    *
    * @returns A promise which resolves to `void`
    */
   readonly play: () => Promise<void>;
   /**
-   * Pauses playback of the current player
+   * Pauses playback of the current player.
    *
    * @returns A promise which resolves to `void`
    */
   readonly pause: () => Promise<void>;
   /**
-   * Stops playback of the current player
+   * Stops playback of the current player.
    *
    * @returns A promise which resolves to `void`
    */
   readonly stop: () => Promise<void>;
   /**
-   * Sets the time of the current player
+   * Sets the time of the current player.
    *
    * @param time - Must be a time in milliseconds
    *
@@ -226,7 +235,7 @@ export type LibVlcPlayerViewRef = {
    */
   readonly setTime: (time: number) => Promise<void>;
   /**
-   * Sets the position of the current player
+   * Sets the position of the current player.
    *
    * @param position - Must be a position from `0` to `1`
    *
@@ -234,7 +243,7 @@ export type LibVlcPlayerViewRef = {
    */
   readonly setPosition: (position: number) => Promise<void>;
   /**
-   * Takes a snapshot of the current media
+   * Takes a snapshot of the current media.
    *
    * @param path - Must be a valid directory
    *
@@ -242,7 +251,7 @@ export type LibVlcPlayerViewRef = {
    */
   readonly takeSnapshot: (path: string) => Promise<void>;
   /**
-   * Starts recording the current media
+   * Starts recording the current media.
    *
    * @param path - Must be a valid directory
    *
@@ -250,13 +259,13 @@ export type LibVlcPlayerViewRef = {
    */
   readonly startRecording: (path: string) => Promise<void>;
   /**
-   * Stops recording the current media
+   * Stops recording the current media.
    *
    * @returns A promise which resolves to `void`
    */
   readonly stopRecording: () => Promise<void>;
   /**
-   * Posts an answer to a question dialog
+   * Posts an answer to a question dialog.
    *
    * @param action - Which dialog action to perform
    *
@@ -264,7 +273,7 @@ export type LibVlcPlayerViewRef = {
    */
   readonly postAction: (action: DialogAction) => Promise<void>;
   /**
-   * Posts a username and password to a login dialog
+   * Posts a username and password to a login dialog.
    *
    * @param username - Can't be empty
    * @param password - Can be empty
@@ -274,21 +283,21 @@ export type LibVlcPlayerViewRef = {
    */
   readonly postLogin: (username: string, password?: string, store?: boolean) => Promise<void>;
   /**
-   * Dismisses the current dialog
+   * Dismisses the current dialog.
    *
    * @returns A promise which resolves to `void`
    */
   readonly dismiss: () => Promise<void>;
   /**
-   * Enters Picture-in-Picture (PiP) mode
+   * Enters Picture-in-Picture (PiP) mode.
    *
-   * @note Config plugin has to be configured for this to work
+   * @note Config plugin has to be configured for this to work.
    *
    * @returns A promise which resolves to `void`
    */
   readonly startPictureInPicture: () => Promise<void>;
   /**
-   * Exits Picture-in-Picture (PiP) mode
+   * Exits Picture-in-Picture (PiP) mode.
    *
    * @returns A promise which resolves to `void`
    *
@@ -299,17 +308,17 @@ export type LibVlcPlayerViewRef = {
 
 export interface PlayerProps {
   /**
-   * Sets the player source. Set to `null` to release the player
+   * Sets the player source. Set to `null` to release the player.
    */
   source: Source;
   /**
-   * Sets the metadata used for background playback controls. Defaults to the media metadata
+   * Sets the metadata used for background playback controls. Defaults to the media metadata.
    *
    * @default undefined
    */
   metadata?: Metadata;
   /**
-   * Sets the player initialization options
+   * Sets the player initialization options.
    *
    * @see {@link https://wiki.videolan.org/VLC_command-line_help/ VideoLAN Wiki}
    *
@@ -326,7 +335,7 @@ export interface PlayerProps {
    */
   options?: string[];
   /**
-   * Sets the player audio and subtitle slaves
+   * Sets the player audio and subtitle slaves.
    *
    * @example
    *
@@ -347,7 +356,7 @@ export interface PlayerProps {
    */
   slaves?: Slave[];
   /**
-   * Sets the player audio, video, and subtitle tracks
+   * Sets the player audio, video, and subtitle tracks.
    *
    * @example
    *
@@ -366,7 +375,7 @@ export interface PlayerProps {
    */
   tracks?: Tracks;
   /**
-   * Sets the player audio and subtitle delays in milliseconds
+   * Sets the player audio and subtitle delays in milliseconds.
    *
    * @example
    *
@@ -384,77 +393,77 @@ export interface PlayerProps {
    */
   delays?: Delays;
   /**
-   * Sets the player scaling factor
+   * Sets the player scaling factor.
    *
    * @default 0
    */
   scale?: number;
   /**
-   * Sets how the video should be scaled to fit in the container
+   * Sets how the video should be scaled to fit in the container.
    *
    * @default "contain"
    */
   contentFit?: VideoContentFit;
   /**
-   * Sets the player playback rate
+   * Sets the player playback rate.
    *
    * @default 1
    */
   rate?: number;
   /**
-   * Sets the player start time in milliseconds
+   * Sets the player start time in milliseconds.
    *
    * @default 0
    */
   startTime?: number;
   /**
-   * Sets the player volume
+   * Sets the player volume.
    *
    * @default 100
    */
   volume?: number;
   /**
-   * Sets the player volume to zero when set to `true`
+   * Sets the player volume to zero when set to `true`.
    *
    * @default false
    */
   mute?: boolean;
   /**
-   * Determines whether the player should repeat
+   * Determines whether the player should repeat.
    *
    * @default false
    */
   repeat?: boolean;
   /**
-   * Determines whether the player should autoplay
+   * Determines whether the player should autoplay.
    *
    * @default true
    */
   autoplay?: boolean;
   /**
-   * Determines how the player should interact with other audio
+   * Determines how the player should interact with other audio.
    *
    * @default "auto"
    */
   audioMixingMode?: AudioMixingMode;
   /**
-   * Determines whether the player should keep the screen awake
+   * Determines whether the player should keep the screen awake.
    *
    * @default true
    */
   keepScreenAwake?: boolean;
   /**
-   * Determines whether the player should allow background playback
+   * Determines whether the player should allow background playback.
    *
-   * @note Config plugin has to be configured for this to work
+   * @note Config plugin has to be configured for this to work.
    *
    * @default false
    */
   playInBackground?: boolean;
   /**
-   * Determines whether the player should allow Picture-in-Picture (PiP) mode
+   * Determines whether the player should allow Picture-in-Picture (PiP) mode.
    *
-   * @note Config plugin has to be configured for this to work
+   * @note Config plugin has to be configured for this to work.
    *
    * @default false
    */
@@ -465,101 +474,101 @@ export type LibVlcPlayerViewProps = ViewProps &
   AspectRatioProps &
   PlayerProps & {
     /**
-     * Allows getting a ref to the component instance
+     * Allows getting a ref to the component instance.
      *
      * @see {@link https://react.dev/learn/referencing-values-with-refs#refs-and-the-dom React Docs}
      */
     ref?: Ref<LibVlcPlayerViewRef>;
     /**
-     * Called after the `Buffering` player event
+     * Called after the `Buffering` player event.
      */
     onBuffering?: (event: Buffering) => void;
     /**
-     * Called after the `Playing` player event
+     * Called after the `Playing` player event.
      */
     onPlaying?: () => void;
     /**
-     * Called after the `Paused` player event
+     * Called after the `Paused` player event.
      */
     onPaused?: () => void;
     /**
-     * Called after the `Stopped` player event
+     * Called after the `Stopped` player event.
      */
     onStopped?: () => void;
     /**
-     * Called after the `EncounteredError` player event
+     * Called after the `EncounteredError` player event.
      */
     onEncounteredError?: (event: Error) => void;
     /**
-     * Called after the `TimeChanged` player event
+     * Called after the `TimeChanged` player event.
      */
     onTimeChanged?: (event: Time) => void;
     /**
-     * Called after the `PositionChanged` player event
+     * Called after the `PositionChanged` player event.
      */
     onPositionChanged?: (event: Position) => void;
     /**
-     * Called after the `SeekableChanged` player event
+     * Called after the `SeekableChanged` player event.
      */
     onSeekableChanged?: (event: Seekable) => void;
     /**
-     * Called after the `PausableChanged` player event
+     * Called after the `PausableChanged` player event.
      */
     onPausableChanged?: (event: Pausable) => void;
     /**
-     * Called after the `LengthChanged` player event
+     * Called after the `LengthChanged` player event.
      */
     onLengthChanged?: (event: Length) => void;
     /**
-     * Called after the `ESAdded` player event
+     * Called after the `ESAdded` player event.
      */
     onESAdded?: (event: MediaTracks) => void;
     /**
-     * Called after the `ESDeleted` player event
+     * Called after the `ESDeleted` player event.
      */
     onESDeleted?: (event: MediaTracks) => void;
     /**
-     * Called after the `ESSelected` player event
+     * Called after the `ESSelected` player event.
      */
     onESSelected?: (event: MediaTracks) => void;
     /**
-     * Called after the `SnapshotTaken` player event
+     * Called after the `SnapshotTaken` player event.
      */
     onSnapshotTaken?: (event: Snapshot) => void;
     /**
-     * Called after the `RecordChanged` player event
+     * Called after the `RecordChanged` player event.
      */
     onRecordChanged?: (event: Recording) => void;
     /**
-     * Called after the `MetaChanged` media event
+     * Called after the `MetaChanged` media event.
      */
     onMetaChanged?: (event: Metadata) => void;
     /**
-     * Called after a dialog is displayed
+     * Called after a dialog is displayed.
      */
     onDialogDisplay?: (event: Dialog) => void;
     /**
-     * Called after a dialog's progress is updated
+     * Called after a dialog's progress is updated.
      */
     onDialogProgress?: (event: Progress) => void;
     /**
-     * Called after a dialog is canceled
+     * Called after a dialog is canceled.
      */
     onDialogCanceled?: () => void;
     /**
-     * Called after the player enters the foreground
+     * Called after the player enters the foreground.
      */
     onForeground?: () => void;
     /**
-     * Called after the player enters the background
+     * Called after the player enters the background.
      */
     onBackground?: () => void;
     /**
-     * Called after the player enters Picture-in-Picture (PiP) mode
+     * Called after the player enters Picture-in-Picture (PiP) mode.
      */
     onPictureInPictureStart?: () => void;
     /**
-     * Called after the player exits Picture-in-Picture (PiP) mode
+     * Called after the player exits Picture-in-Picture (PiP) mode.
      */
     onPictureInPictureStop?: () => void;
   };
