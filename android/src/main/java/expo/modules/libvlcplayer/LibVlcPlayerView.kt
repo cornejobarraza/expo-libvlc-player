@@ -138,7 +138,7 @@ class LibVlcPlayerView(
   var scale: Double = MediaPlayerConstants.DEFAULT_PLAYER_SCALE
     set(value) {
       field = value
-      mediaPlayer?.setScale(value.toFloat())
+      player.setPlayerScale()
     }
 
   var contentFit: VideoContentFit = VideoContentFit.CONTAIN

@@ -320,7 +320,7 @@ class MediaPlayer(
   fun setupPlayer() {
     view.post {
       mediaPlayer?.let { player ->
-        player.setScale(view.scale.toFloat())
+        setPlayerScale()
         player.setRate(view.rate.toFloat())
         if (pStartTime > 0) player.setTime(pStartTime)
 
@@ -383,6 +383,16 @@ class MediaPlayer(
 
       audioDelay?.let { delay -> player.setAudioDelay(delay * 1_000) }
       spuDelay?.let { delay -> player.setSpuDelay(delay * 1_000) }
+    }
+  }
+
+  fun setPlayerScale() {
+    mediaPlayer?.let { player ->
+      if (view.scale > 0) {
+        player.setScale(view.scale.toFloat())
+      } else {
+        player.setVideoScale(VLCMediaPlayer.ScaleType.SURFACE_BEST_FIT)
+      }
     }
   }
 
