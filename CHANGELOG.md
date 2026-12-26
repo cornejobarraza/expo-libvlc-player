@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.46 - 2026-12-26
+
+### 🐛 Bug fixes
+
+- Fixed default scale on Android
+
 ## 58.0.45 - 2026-12-24
 
 ### 💡 Others
