@@ -1,6 +1,6 @@
 {
   "name": "expo-libvlc-player",
-  "version": "58.0.47",
+  "version": "58.0.48",
   "description": "Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Plays most media codecs and video formats through LibVLC.",
   "main": "build/index.js",
   "types": "build/index.d.ts",
