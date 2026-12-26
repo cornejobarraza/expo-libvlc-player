@@ -5,7 +5,7 @@ import {
   type VideoTrack,
 } from "expo-libvlc-player";
 import { Fragment, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 import Animated, {
   FadeIn,
   FadeOut,
@@ -109,29 +109,19 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
               entering={FadeIn}
               exiting={FadeOut}
               testID="poster">
-              {!parsing ? (
-                posterSource != null ? (
-                  <Poster
-                    style={[
-                      styles.image,
-                      !fullscreen ? styles.rounded : styles.square,
-                      { aspectRatio: PLAYER_ASPECT_RATIO, objectFit: PLAYER_CONTENT_FIT },
-                    ]}
-                    source={posterSource}
-                  />
-                ) : (
-                  <View
-                    style={[
-                      styles.image,
-                      styles.placeholder,
-                      !fullscreen ? styles.rounded : styles.square,
-                    ]}>
-                    <Image source={VLC_ICON} />
-                  </View>
-                )
-              ) : (
+              <Poster
+                style={[
+                  styles.image,
+                  !fullscreen ? styles.rounded : styles.square,
+                  { aspectRatio: PLAYER_ASPECT_RATIO, objectFit: PLAYER_CONTENT_FIT },
+                  parsing && styles.hidden,
+                ]}
+                source={posterSource ?? VLC_ICON}
+                fadeDuration={0}
+              />
+              {parsing && (
                 <Poster.Loading
-                  style={[styles.image, !fullscreen ? styles.rounded : styles.square]}
+                  style={[styles.loading, !fullscreen ? styles.rounded : styles.square]}
                 />
               )}
             </Animated.View>
@@ -303,10 +293,11 @@ const styles = StyleSheet.create({
     width: "100%",
     height: "100%",
   },
-  placeholder: {
-    backgroundColor: "#ffffff",
-    justifyContent: "center",
-    alignItems: "center",
+  loading: {
+    ...StyleSheet.absoluteFill,
+  },
+  hidden: {
+    opacity: 0,
   },
   rounded: {
     borderRadius: 12,

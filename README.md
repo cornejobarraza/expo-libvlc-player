@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Playing most of the media codecs and video formats through LibVLC.
+  Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Plays most media codecs and video formats through LibVLC.
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@
 
 ## Expo SDK compatibility
 
-The major version of this package matches the Expo SDK it targets since SDK 57. Previous versions don't follow this scheme.
+Since SDK 57, the major version of this package matches the Expo SDK it targets.
 
 Older SDKs may work by raising the native build settings with the `expo-build-properties` plugin:
 
@@ -85,17 +85,17 @@ Rebuild your app after changing these options. The plugin accepts the following 
 | `supportsPictureInPicture`   | Enables Picture-in-Picture (PiP) support.                                                                                 | `undefined`                                            |
 | `localNetworkPermission`     | Sets the `NSLocalNetworkUsageDescription` permission message on iOS. Required for sources that need local network access. | `"Allow $(PRODUCT_NAME) to access your local network"` |
 
+Leave either of the following options `undefined` to keep the native configuration unchanged.
+
 `supportsBackgroundPlayback`:
 
 - `true`: declares the media playback foreground service with the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions on Android, and adds the `audio` mode to `UIBackgroundModes` on iOS.
 - `false`: removes the service on Android, and the `audio` mode on iOS unless `supportsPictureInPicture` is `true`.
-- `undefined`: leaves the native configuration unchanged.
 
 `supportsPictureInPicture`:
 
 - `true`: adds the `android:supportsPictureInPicture` attribute to the main activity on Android, and the `audio` mode to `UIBackgroundModes` on iOS.
 - `false`: removes the attribute on Android, and the `audio` mode on iOS unless `supportsBackgroundPlayback` is `true`.
-- `undefined`: leaves the native configuration unchanged.
 
 ### Bare React Native projects
 
@@ -173,22 +173,6 @@ Create a basic player:
 import { LibVlcPlayerView } from "expo-libvlc-player";
 
 return <LibVlcPlayerView source={require("./assets/bbb.mp4")} />;
-```
-
-Check for Picture-in-Picture (PiP) support:
-
-```tsx
-import LibVlcPlayerModule from "expo-libvlc-player";
-
-LibVlcPlayerModule.isPictureInPictureSupported();
-```
-
-Trigger the local network privacy alert on iOS:
-
-```tsx
-import LibVlcPlayerModule from "expo-libvlc-player";
-
-await LibVlcPlayerModule.triggerNetworkAlert();
 ```
 
 See the [Example App](example) for additional usage.
@@ -278,17 +262,29 @@ The `LibVlcPlayerModule` exposes the following functions:
 | `isPictureInPictureSupported()` | Checks whether the device supports Picture-in-Picture (PiP). | `boolean`       |
 | `triggerNetworkAlert()`         | Attempts to trigger the local network privacy alert on iOS.  | `Promise<void>` |
 
+Call the module functions:
+
+```tsx
+import LibVlcPlayerModule from "expo-libvlc-player";
+
+LibVlcPlayerModule.isPictureInPictureSupported();
+
+await LibVlcPlayerModule.triggerNetworkAlert();
+```
+
 ## Contributing
 
 Contributions are always welcome. Please raise any issues or fix them by creating a pull request.
-
-## Development
 
 Install [Ktlint](https://github.com/ktlint/ktlint) and [SwiftFormat](https://github.com/nicklockwood/swiftformat) for linting native code:
 
 ```sh
 brew install ktlint swiftformat
 ```
+
+## Credits
+
+This package is inspired by [react-native-vlc-media-player](https://github.com/razorRun/react-native-vlc-media-player) and [expo-video](https://docs.expo.dev/versions/latest/sdk/video/).
 
 ## Disclaimer
 
@@ -298,10 +294,6 @@ This package is not affiliated with, endorsed by, or officially supported by Vid
 - `VLCKit` for iOS / Apple TV
 
 For official VLC products and support, please visit [videolan.org](https://www.videolan.org/).
-
-## Credits
-
-This package is inspired by [react-native-vlc-media-player](https://github.com/razorRun/react-native-vlc-media-player) and [expo-video](https://docs.expo.dev/versions/latest/sdk/video/).
 
 ## License
 
