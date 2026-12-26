@@ -6,12 +6,9 @@
   </picture>
 </p>
 
-<div align="center">
-
-Powerful media player for Expo on Android, iOS, Android TV, and Apple TV.\
-Playing most of the media codecs and video formats through LibVLC.
-
-</div>
+<p align="center">
+  Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Playing most of the media codecs and video formats through LibVLC.
+</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/expo-libvlc-player">
@@ -102,7 +99,7 @@ Rebuild your app after changing these options. The plugin accepts the following 
 
 ### Bare React Native projects
 
-Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package.
+Make sure to [install and configure](https://docs.expo.dev/bare/installing-expo-modules/) the `expo` package:
 
 ```sh
 npm install expo
@@ -292,8 +289,6 @@ Install [Ktlint](https://github.com/ktlint/ktlint) and [SwiftFormat](https://git
 ```sh
 brew install ktlint swiftformat
 ```
-
-LibVLC might not render properly on emulators or simulators. Please test on a real device.
 
 ## Disclaimer
 
