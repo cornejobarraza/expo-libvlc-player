@@ -6,14 +6,16 @@
   </picture>
 </p>
 
-<p align="center">
-  Powerful media player for Expo on Android, iOS, Android TV, and Apple TV.<br>
-  Playing most of the media codecs and video formats through LibVLC.
-</p>
+<div align="center">
+
+Powerful media player for Expo on Android, iOS, Android TV, and Apple TV.\
+Playing most of the media codecs and video formats through LibVLC.
+
+</div>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/expo-libvlc-player">
-    <img src="https://img.shields.io/npm/v/expo-libvlc-player?color=FF8800&logo=npm" alt="npm version">
+    <img src="https://img.shields.io/npm/v/expo-libvlc-player?color=FF8800" alt="npm version">
   </a>
 </p>
 
