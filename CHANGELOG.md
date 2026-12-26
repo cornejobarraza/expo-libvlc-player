@@ -10,6 +10,18 @@
 
 ### 💡 Others
 
+## 58.0.48 - 2026-12-27
+
+### 🐛 Bug fixes
+
+- Fixed video size for rotated videos
+- Fixed style prop being applied twice
+- Fixed player error when entering the background without a source
+- Fixed audio mixing mode for muted players on Android
+- Fixed volume being lost after audio ducking on Android
+- Fixed playback calls after a source change on Android
+- Fixed snapshots for different aspect ratios on Android
+
 ## 58.0.47 - 2026-12-26
 
 ### 💡 Others
