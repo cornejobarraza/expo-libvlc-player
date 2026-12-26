@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.47 - 2026-12-26
+
+### 💡 Others
+
+- Updated README documentation
+
 ## 58.0.46 - 2026-12-26
 
 ### 🐛 Bug fixes
