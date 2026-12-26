@@ -110,6 +110,7 @@ class MediaPlayer: NSObject {
   func destroyPlayer() {
     removePlayerObserver()
     library = nil
+    mediaPlayer?.delegate = nil
     mediaPlayer = nil
     vlcDialogProvider = nil
     vlcDialog = nil
@@ -160,7 +161,7 @@ class MediaPlayer: NSObject {
         retryUntil { [weak self] _ in
           guard let self else { return true }
 
-          mediaPlayer?.audio?.volume = Int32(view.playerVolume)
+          mediaPlayer?.audio?.volume = Int32(view.pVolume)
 
           return false
         }
@@ -234,13 +235,13 @@ class MediaPlayer: NSObject {
 
       var transform: CGAffineTransform = .identity
 
-      let video = getVideoTrack()?.video.flatMap { track in
-        track.width > 0 && track.height > 0 ? track : nil
+      let video = getVideoTrack()?.video.map(getVideoSize).flatMap { size in
+        size.width > 0 && size.height > 0 ? size : nil
       }
 
       if let video {
         let viewAspect = drawable.bounds.size.width / drawable.bounds.size.height
-        let videoAspect = CGFloat(video.width) / CGFloat(video.height)
+        let videoAspect = video.width / video.height
 
         switch view.contentFit {
         case .contain:
@@ -300,6 +301,28 @@ class MediaPlayer: NSObject {
     mediaPlayer?.videoTracks.first { track in track.isSelected }
   }
 
+  private func getVideoSize(_ video: VLCMedia.VideoTrack) -> CGSize {
+    var width = Int(video.width)
+    var height = Int(video.height)
+    let sarNum = Int(video.sourceAspectRatio)
+    let sarDen = Int(video.sourceAspectRatioDenominator)
+
+    if sarNum > 0, sarDen > 0 {
+      if sarNum >= sarDen {
+        width = width * sarNum / sarDen
+      } else {
+        height = height * sarDen / sarNum
+      }
+    }
+
+    switch video.orientation {
+    case .leftTop, .leftBottom, .rightTop, .rightBottom:
+      return CGSize(width: height, height: width)
+    default:
+      return CGSize(width: width, height: height)
+    }
+  }
+
   func getMetadata() -> Metadata {
     guard let metaData = mediaPlayer?.media?.metaData else {
       return Metadata()
@@ -325,11 +348,7 @@ class MediaPlayer: NSObject {
   private func getMediaTracks() -> MediaTracks {
     guard let player = mediaPlayer else { return MediaTracks() }
 
-    let audios = player.audioTracks.enumerated()
-    let videos = player.videoTracks.enumerated()
-    let subtitles = player.textTracks.enumerated()
-
-    let audio = audios.map { index, track in
+    let audios = player.audioTracks.enumerated().map { index, track in
       let audio = track.audio
       let channels = Int(audio?.channelsNumber ?? 0)
       let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
@@ -342,10 +361,11 @@ class MediaPlayer: NSObject {
         selected: track.isSelected
       )
     }
-    let video = videos.map { index, track in
+    let videos = player.videoTracks.enumerated().map { index, track in
       let video = track.video
-      let width = Int(video?.width ?? 0)
-      let height = Int(video?.height ?? 0)
+      let size = video.map(getVideoSize) ?? .zero
+      let width = Int(size.width)
+      let height = Int(size.height)
       let frameRate = video.map { video in
         video.frameRateDenominator != 0 ?
           Double(video.frameRate) / Double(video.frameRateDenominator) :
@@ -365,7 +385,7 @@ class MediaPlayer: NSObject {
         selected: track.isSelected
       )
     }
-    let subtitle = subtitles.map { index, track in
+    let subtitles = player.textTracks.enumerated().map { index, track in
       let language = track.language ?? MediaPlayerConstants.undeterminedLanguage
 
       return SubtitleTrack(
@@ -379,23 +399,23 @@ class MediaPlayer: NSObject {
     let disableAudioTrack = AudioTrack(
       id: -1,
       name: "Disable",
-      selected: !audio.contains { track in track.selected }
+      selected: !audios.contains { track in track.selected }
     )
     let disableVideoTrack = VideoTrack(
       id: -1,
       name: "Disable",
-      selected: !video.contains { track in track.selected }
+      selected: !videos.contains { track in track.selected }
     )
     let disableSubtitleTrack = SubtitleTrack(
       id: -1,
       name: "Disable",
-      selected: !subtitle.contains { track in track.selected }
+      selected: !subtitles.contains { track in track.selected }
     )
 
     return MediaTracks(
-      audio: [disableAudioTrack] + audio,
-      video: [disableVideoTrack] + video,
-      subtitle: [disableSubtitleTrack] + subtitle
+      audio: [disableAudioTrack] + audios,
+      video: [disableVideoTrack] + videos,
+      subtitle: [disableSubtitleTrack] + subtitles
     )
   }
 

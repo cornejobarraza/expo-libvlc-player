@@ -138,12 +138,12 @@ class LibVlcPlayerView: ExpoView {
 
   var mute: Bool = false {
     didSet {
-      mediaPlayer?.audio?.volume = Int32(playerVolume)
+      mediaPlayer?.audio?.volume = Int32(pVolume)
       MediaPlayerManager.shared.audioSessionManager.setAppropriateAudioSession()
     }
   }
 
-  var playerVolume: Int {
+  var pVolume: Int {
     mute ? MediaPlayerConstants.minPlayerVolume : volume
   }
 
@@ -338,8 +338,7 @@ class LibVlcPlayerView: ExpoView {
 
     self.player.snapshotPaths.append(snapshotPath)
     player
-      .saveVideoSnapshot(at: snapshotPath, withWidth: 0,
-                         andHeight: 0) // Keep the original video size
+      .saveVideoSnapshot(at: snapshotPath, withWidth: 0, andHeight: 0) // Use original video size
 
     if !FileManager.default.fileExists(atPath: snapshotPath) {
       self.player.snapshotPaths.removeLast()

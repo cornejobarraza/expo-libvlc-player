@@ -3,6 +3,7 @@ package expo.modules.libvlcplayer.player
 import android.content.res.AssetFileDescriptor
 import android.graphics.Matrix
 import android.net.Uri
+import android.util.Size
 import android.view.TextureView
 import android.view.View
 import android.view.ViewGroup
@@ -236,6 +237,8 @@ class MediaPlayer(
       val player = mediaPlayer
       val fd = sourceFd
 
+      player?.setEventListener(null) // Must run before release
+
       CoroutineScope(dispatcher).launch {
         vlc?.release()
         player?.release()
@@ -326,7 +329,7 @@ class MediaPlayer(
 
         // Negative volume workaround
         retryUntil {
-          mediaPlayer?.setVolume(view.playerVolume)
+          mediaPlayer?.setVolume(view.pVolume)
 
           return@retryUntil false
         }
@@ -401,7 +404,10 @@ class MediaPlayer(
       getTextureView(video)?.let { textureView ->
         val matrix = Matrix()
 
-        val video = getVideoTrack()?.takeIf { track -> track.width > 0 && track.height > 0 }
+        val video =
+          getVideoTrack()
+            ?.let { track -> getVideoSize(track) }
+            ?.takeIf { size -> size.width > 0 && size.height > 0 }
 
         if (video != null) {
           val viewWidth = textureView.width.toFloat()
@@ -472,10 +478,11 @@ class MediaPlayer(
     block: (VLCMediaPlayer) -> Unit,
   ) {
     val dispatcher = libVlcDispatcher
+    val player = mediaPlayer
 
-    if (dispatcher != null) {
+    if (dispatcher != null && player != null) {
       CoroutineScope(dispatcher).launch {
-        withPlayer(message, block)
+        block(player)
       }
     } else {
       view.onEncounteredError(mapOf("message" to message))
@@ -507,6 +514,29 @@ class MediaPlayer(
 
   fun getVideoTrack(): IMedia.VideoTrack? =
     mediaPlayer?.getSelectedTrack(IMedia.Track.Type.Video) as? IMedia.VideoTrack
+
+  fun getVideoSize(track: IMedia.VideoTrack): Size {
+    var width = track.width
+    var height = track.height
+
+    if (track.sarNum > 0 && track.sarDen > 0) {
+      if (track.sarNum >= track.sarDen) {
+        width = (width.toLong() * track.sarNum / track.sarDen).toInt()
+      } else {
+        height = (height.toLong() * track.sarDen / track.sarNum).toInt()
+      }
+    }
+
+    return when (track.orientation) {
+      IMedia.VideoTrack.Orientation.LeftTop,
+      IMedia.VideoTrack.Orientation.LeftBottom,
+      IMedia.VideoTrack.Orientation.RightTop,
+      IMedia.VideoTrack.Orientation.RightBottom,
+      -> Size(height, width)
+
+      else -> Size(width, height)
+    }
+  }
 
   fun getMetadata(): Metadata {
     val media = mediaPlayer?.getMedia() ?: return Metadata()
@@ -552,8 +582,9 @@ class MediaPlayer(
           IMedia.Track.Type.Video,
         )?.mapIndexed { index, track ->
           val video = track as? IMedia.VideoTrack
-          val width = video?.width ?: 0
-          val height = video?.height ?: 0
+          val size = video?.let(::getVideoSize)
+          val width = size?.width ?: 0
+          val height = size?.height ?: 0
           val frameRate =
             if (video != null && video.frameRateDen != 0) {
               video.frameRateNum.toDouble() / video.frameRateDen.toDouble()

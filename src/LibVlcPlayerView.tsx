@@ -1,5 +1,5 @@
 import { requireNativeView } from "expo";
-import { type ComponentType, useState } from "react";
+import { type ComponentType, useEffect, useState } from "react";
 import { View } from "react-native";
 
 import {
@@ -23,20 +23,16 @@ const NativeView: ComponentType<LibVlcPlayerViewNativeProps> =
 const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
   const [fallbackRatio, setFallbackRatio] = useState<VideoAspectRatio>(props.fallbackRatio);
   const [videoRatio, setVideoRatio] = useState<VideoAspectRatio>(undefined);
-  const [warnedChildren, setWarnedChildren] = useState<boolean>(false);
+  const [hasChildren] = useState<boolean>(props.children !== undefined);
 
   const nativeProps = parseNativeProps(convertPlayerProps(props));
   const nativeRef = usePlayerRef(ref, nativeProps);
 
-  if (props.fallbackRatio !== fallbackRatio) {
-    setFallbackRatio(props.fallbackRatio);
-    setVideoRatio(undefined);
-  }
-
-  if (props.children && !warnedChildren) {
-    console.warn(CHILDREN_WARNING);
-    setWarnedChildren(true);
-  }
+  useEffect(() => {
+    if (hasChildren) {
+      console.warn(CHILDREN_WARNING);
+    }
+  }, [hasChildren]);
 
   const handleESSelected = (tracks: MediaTracks) => {
     const videoTrack = tracks.video.find((track) => track.selected);
@@ -46,17 +42,21 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
     props.onESSelected?.(tracks);
   };
 
-  const mediaRatio = props.fallbackRatio === fallbackRatio ? videoRatio : undefined;
+  if (props.fallbackRatio !== fallbackRatio) {
+    setFallbackRatio(props.fallbackRatio);
+    setVideoRatio(undefined);
+  }
+
   const viewRatio =
-    props.aspectRatio === "auto" ? (mediaRatio ?? props.fallbackRatio) : props.aspectRatio;
+    props.aspectRatio === "auto" ? (videoRatio ?? props.fallbackRatio) : props.aspectRatio;
 
   return (
-    <View style={[props.style, { aspectRatio: convertAspectRatio(viewRatio) }]}>
+    <View style={[props.style, { aspectRatio: convertAspectRatio(viewRatio), overflow: "hidden" }]}>
       <NativeView
         {...props}
         {...nativeProps}
         ref={nativeRef}
-        style={[props.style, { height: "100%" }]}
+        style={{ width: "100%", height: "100%" }}
         onBuffering={forwardNativeEvent(props.onBuffering)}
         onEncounteredError={forwardNativeEvent(props.onEncounteredError)}
         onTimeChanged={forwardNativeEvent(props.onTimeChanged)}

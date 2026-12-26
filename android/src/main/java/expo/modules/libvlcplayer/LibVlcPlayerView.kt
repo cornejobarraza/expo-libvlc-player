@@ -2,6 +2,7 @@ package expo.modules.libvlcplayer
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.graphics.Rect
 import android.os.Handler
 import android.os.Looper
 import android.view.PixelCopy
@@ -177,11 +178,11 @@ class LibVlcPlayerView(
   var mute: Boolean = false
     set(value) {
       field = value
-      mediaPlayer?.setVolume(playerVolume)
+      mediaPlayer?.setVolume(pVolume)
       MediaPlayerManager.audioFocusManager.updateAudioFocus()
     }
 
-  val playerVolume: Int
+  val pVolume: Int
     get() = if (mute) MediaPlayerConstants.MIN_PLAYER_VOLUME else volume
 
   var repeat: Boolean = false
@@ -356,14 +357,27 @@ class LibVlcPlayerView(
     try {
       if (!player.hasVideoSize) throw Exception()
 
-      val texture = getTextureView(video)
+      val texture = getTextureView(video) ?: throw Exception()
       val track = player.getVideoTrack() ?: throw Exception()
+      val size = player.getVideoSize(track)
 
-      val surface = Surface(texture?.surfaceTexture)
-      val bitmap = Bitmap.createBitmap(track.width, track.height, Bitmap.Config.ARGB_8888)
+      val scale =
+        minOf(
+          texture.width.toFloat() / size.width,
+          texture.height.toFloat() / size.height,
+        )
+      val width = (size.width * scale).toInt()
+      val height = (size.height * scale).toInt()
+      val left = (texture.width - width) / 2
+      val top = (texture.height - height) / 2
+      val rect = Rect(left, top, left + width, top + height)
+
+      val surface = Surface(texture.surfaceTexture)
+      val bitmap = Bitmap.createBitmap(size.width, size.height, Bitmap.Config.ARGB_8888)
 
       PixelCopy.request(
         surface,
+        rect,
         bitmap,
         { result ->
           try {

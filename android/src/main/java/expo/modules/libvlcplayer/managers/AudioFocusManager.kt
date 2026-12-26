@@ -12,7 +12,6 @@ import expo.modules.libvlcplayer.LibVlcPlayerView
 import expo.modules.libvlcplayer.constants.MediaPlayerConstants
 import expo.modules.libvlcplayer.enums.AudioMixingMode
 import org.videolan.libvlc.MediaPlayer
-import java.util.WeakHashMap
 
 class AudioFocusManager(
   private val appContext: AppContext,
@@ -30,13 +29,12 @@ class AudioFocusManager(
     get() = expoViews.mapNotNull { view -> view.mediaPlayer }
   private val anyPlayingView: Boolean
     get() =
-      mediaPlayers.any { player ->
-        playerRequiresFocus(player)
+      expoViews.any { view ->
+        viewRequiresFocus(view)
       }
 
   private var currentFocusRequest: AudioFocusRequest? = null
   private var currentMixingMode: AudioMixingMode = AudioMixingMode.AUTO
-  private val preDuckVolumes: MutableMap<MediaPlayer, Int> = WeakHashMap()
 
   override fun onAudioFocusChange(focusChange: Int) {
     when (focusChange) {
@@ -73,8 +71,8 @@ class AudioFocusManager(
       }
 
       AudioManager.AUDIOFOCUS_GAIN -> {
-        mediaPlayers.forEach { player ->
-          unduckPlayer(player)
+        expoViews.forEach { view ->
+          view.mediaPlayer?.setVolume(view.pVolume)
         }
       }
     }
@@ -161,8 +159,13 @@ class AudioFocusManager(
     }
   }
 
-  private fun playerRequiresFocus(player: MediaPlayer): Boolean =
-    player.isPlaying() && player.getVolume() > 0
+  private fun viewRequiresFocus(view: LibVlcPlayerView): Boolean {
+    val player = view.mediaPlayer ?: return false
+    val hasVolume = player.getVolume() > 0
+    val doNotMix = view.audioMixingMode == AudioMixingMode.DO_NOT_MIX
+
+    return player.isPlaying() && (hasVolume || doNotMix)
+  }
 
   private fun pausePlayerIfUnmuted(player: MediaPlayer) {
     if (player.getVolume() > 0) {
@@ -174,16 +177,7 @@ class AudioFocusManager(
     val volume = player.getVolume()
 
     if (volume > 0) {
-      preDuckVolumes[player] = volume
       player.setVolume(volume / 2)
-    }
-  }
-
-  private fun unduckPlayer(player: MediaPlayer) {
-    preDuckVolumes.remove(player)?.let { restoredVolume ->
-      if (player.getVolume() > 0) {
-        player.setVolume(restoredVolume)
-      }
     }
   }
 }

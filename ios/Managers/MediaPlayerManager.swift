@@ -41,7 +41,7 @@ class MediaPlayerManager {
       view.onBackground()
 
       if !view.isPlaybackView, !view.isPipView {
-        view.pause()
+        view.mediaPlayer?.pause()
       }
     }
   }

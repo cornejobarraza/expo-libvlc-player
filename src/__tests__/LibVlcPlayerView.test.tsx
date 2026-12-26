@@ -451,12 +451,20 @@ describe("LibVlcPlayerView", () => {
 
   describe("native view props", () => {
     it("stretches the native view to fill the wrapper", async () => {
-      await render(<LibVlcPlayerView source={SOURCE} style={{ width: 200 }} />);
+      await render(<LibVlcPlayerView source={SOURCE} style={{ width: 200, margin: 20 }} />);
 
-      expect(StyleSheet.flatten(getNativeProps().style)).toMatchObject({
-        width: 200,
+      expect(StyleSheet.flatten(getNativeProps().style)).toEqual({
+        width: "100%",
         height: "100%",
       });
+    });
+
+    it("clips the native view to the wrapper border radius", async () => {
+      const { toJSON } = await render(
+        <LibVlcPlayerView source={SOURCE} style={{ borderRadius: 12 }} />
+      );
+
+      expect(getWrapperStyle(toJSON())).toMatchObject({ borderRadius: 12, overflow: "hidden" });
     });
 
     it.each([

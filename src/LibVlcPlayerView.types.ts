@@ -121,7 +121,13 @@ export interface VideoTrack {
    * Language code or `"und"` when undetermined.
    */
   language: string;
+  /**
+   * Displayed width in pixels.
+   */
   width: number;
+  /**
+   * Displayed height in pixels.
+   */
   height: number;
   frameRate: number;
   /**

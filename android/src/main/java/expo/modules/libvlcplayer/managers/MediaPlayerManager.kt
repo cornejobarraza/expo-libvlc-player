@@ -45,7 +45,7 @@ object MediaPlayerManager {
       view.onBackground(Unit)
 
       if (!view.isPlaybackView && !view.isPipView) {
-        view.pause()
+        view.mediaPlayer?.let { view.pause() }
       }
     }
   }
