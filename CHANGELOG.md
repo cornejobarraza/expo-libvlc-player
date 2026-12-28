@@ -10,6 +10,12 @@
 
 ### 💡 Others
 
+## 58.0.49 - 2026-12-28
+
+### 🛠 Breaking changes
+
+- Removed internal types from exports
+
 ## 58.0.48 - 2026-12-27
 
 ### 🐛 Bug fixes
