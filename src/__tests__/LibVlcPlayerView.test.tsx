@@ -2,9 +2,9 @@ import { act, render } from "@testing-library/react-native";
 import { createRef, useLayoutEffect, useRef } from "react";
 import { Image, StyleSheet, Text } from "react-native";
 
+import { type LibVlcPlayerNativeViewProps } from "../LibVlcPlayerNativeView.types";
 import LibVlcPlayerView from "../LibVlcPlayerView";
 import {
-  type LibVlcPlayerViewNativeProps,
   type LibVlcPlayerViewRef,
   type MediaTracks,
   type PlayerProps,
@@ -178,7 +178,7 @@ function createTracksEvent(width: number, height: number, selected = true) {
   return { nativeEvent: { ...NATIVE_EVENT_PROPS, ...tracks } };
 }
 
-function getNativeProps(): LibVlcPlayerViewNativeProps {
+function getNativeProps(): LibVlcPlayerNativeViewProps {
   const lastCall = mockNativeViewRender.mock.lastCall;
 
   if (!lastCall) {

@@ -1,9 +1,8 @@
-import { requireNativeView } from "expo";
-import { type ComponentType, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { View } from "react-native";
 
+import LibVlcPlayerNativeView from "./LibVlcPlayerNativeView";
 import {
-  type LibVlcPlayerViewNativeProps,
   type LibVlcPlayerViewProps,
   type MediaTracks,
   type VideoAspectRatio,
@@ -16,9 +15,6 @@ import { parseNativeProps } from "./utils/sources";
 
 const CHILDREN_WARNING =
   "<LibVlcPlayerView> does not support children. Render overlays as siblings with absolute positioning";
-
-const NativeView: ComponentType<LibVlcPlayerViewNativeProps> =
-  requireNativeView("ExpoLibVlcPlayer");
 
 const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
   const [fallbackRatio, setFallbackRatio] = useState<VideoAspectRatio>(props.fallbackRatio);
@@ -52,7 +48,7 @@ const LibVlcPlayerView = ({ ref, ...props }: LibVlcPlayerViewProps) => {
 
   return (
     <View style={[props.style, { aspectRatio: convertAspectRatio(viewRatio), overflow: "hidden" }]}>
-      <NativeView
+      <LibVlcPlayerNativeView
         {...props}
         {...nativeProps}
         ref={nativeRef}

@@ -1,30 +1,20 @@
-<p align="center">
+<p>
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/resources/expo-libvlc-player-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/resources/expo-libvlc-player-light.svg">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/resources/expo-libvlc-player-dark.svg" />
+    <source media="(prefers-color-scheme: light)" srcset=".github/resources/expo-libvlc-player-light.svg" />
     <img src=".github/resources/expo-libvlc-player.svg" alt="Expo LibVLC Player" height="64" />
   </picture>
 </p>
 
-<p align="center">
-  Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Plays most media codecs and video formats through LibVLC.
-</p>
+Powerful media player for Expo on Android, iOS, Android TV, and Apple TV. Plays most media codecs and video formats through LibVLC.
 
-<p align="center">
-  <a href="https://www.npmjs.com/package/expo-libvlc-player">
-    <img src="https://img.shields.io/npm/v/expo-libvlc-player?color=FF8800" alt="npm version">
-  </a>
-</p>
-
-<p align="center">
-  <img src=".github/resources/example-app.png" alt="Example App">
-</p>
+[![npm version](https://img.shields.io/npm/v/expo-libvlc-player?color=FF8800)](https://www.npmjs.com/package/expo-libvlc-player)
 
 ## Expo SDK compatibility
 
-Since SDK 57, the major version of this package matches the Expo SDK it targets.
+The major version of this package matches the Expo SDK it targets. See the [Expo SDK reference](https://docs.expo.dev/versions/latest/) for more.
 
-Older SDKs may work by raising the native build settings with the `expo-build-properties` plugin:
+Previous SDKs may raise the native build settings with the `expo-build-properties` plugin:
 
 ```json
 {
@@ -85,14 +75,14 @@ Rebuild your app after changing these options. The plugin accepts the following 
 | `supportsPictureInPicture`   | Enables Picture-in-Picture (PiP) support.                                                                                 | `undefined`                                            |
 | `localNetworkPermission`     | Sets the `NSLocalNetworkUsageDescription` permission message on iOS. Required for sources that need local network access. | `"Allow $(PRODUCT_NAME) to access your local network"` |
 
-Leave either of the following options `undefined` to keep the native configuration unchanged.
+Leave either of the following options `undefined` to keep the native configuration unchanged:
 
-`supportsBackgroundPlayback`:
+`supportsBackgroundPlayback`
 
 - `true`: declares the media playback foreground service with the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` permissions on Android, and adds the `audio` mode to `UIBackgroundModes` on iOS.
 - `false`: removes the service on Android, and the `audio` mode on iOS unless `supportsPictureInPicture` is `true`.
 
-`supportsPictureInPicture`:
+`supportsPictureInPicture`
 
 - `true`: adds the `android:supportsPictureInPicture` attribute to the main activity on Android, and the `audio` mode to `UIBackgroundModes` on iOS.
 - `false`: removes the attribute on Android, and the `audio` mode on iOS unless `supportsBackgroundPlayback` is `true`.

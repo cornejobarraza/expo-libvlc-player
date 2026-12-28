@@ -46,6 +46,8 @@ export interface Delays {
   subtitle?: number;
 }
 
+export type VideoAspectRatio = `${number}:${number}` | `${number}/${number}` | number | undefined;
+
 /**
  * - `contain`: the video maintains its aspect ratio and fits inside the container, with possible letterboxing/pillarboxing.
  * - `cover`: the video maintains its aspect ratio and covers the entire container, potentially cropping some portions.
@@ -60,8 +62,6 @@ export type VideoContentFit = "contain" | "cover" | "fill";
  * - `auto`: the player will allow other apps to keep playing audio only when it is muted.
  */
 export type AudioMixingMode = "mixWithOthers" | "duckOthers" | "doNotMix" | "auto";
-
-export type VideoAspectRatio = `${number}:${number}` | `${number}/${number}` | number | undefined;
 
 export interface Buffering {
   /**
@@ -187,32 +187,6 @@ export interface Progress {
   value: number;
 }
 
-type AspectRatioProps =
-  | {
-      /**
-       * Sets the container aspect ratio.
-       */
-      aspectRatio: "auto";
-      /**
-       * Sets the fallback aspect ratio.
-       */
-      fallbackRatio: VideoAspectRatio;
-    }
-  | {
-      /**
-       * Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`.
-       *
-       * @default undefined
-       */
-      aspectRatio?: VideoAspectRatio;
-      /**
-       * Sets the fallback aspect ratio.
-       *
-       * @default undefined
-       */
-      fallbackRatio?: never;
-    };
-
 export type LibVlcPlayerViewRef = {
   /**
    * Starts playback of the current player.
@@ -309,6 +283,32 @@ export type LibVlcPlayerViewRef = {
    */
   readonly stopPictureInPicture: () => Promise<void>;
 };
+
+type AspectRatioProps =
+  | {
+      /**
+       * Sets the container aspect ratio.
+       */
+      aspectRatio: "auto";
+      /**
+       * Sets the fallback aspect ratio.
+       */
+      fallbackRatio: VideoAspectRatio;
+    }
+  | {
+      /**
+       * Sets the container aspect ratio. A fallback ratio is required when set to `"auto"`.
+       *
+       * @default undefined
+       */
+      aspectRatio?: VideoAspectRatio;
+      /**
+       * Sets the fallback aspect ratio.
+       *
+       * @default undefined
+       */
+      fallbackRatio?: never;
+    };
 
 export interface PlayerProps {
   /**
@@ -574,57 +574,5 @@ export type LibVlcPlayerViewProps = ViewProps &
     /**
      * Called after the player exits Picture-in-Picture (PiP) mode.
      */
-    onPictureInPictureStop?: () => void;
-  };
-
-export interface NativeEventProps {
-  target: number;
-  timeStamp: number;
-}
-
-export interface NativeEvent<T> {
-  nativeEvent: T & NativeEventProps;
-}
-
-/**
- * @hidden
- */
-export interface LibVlcPlayerViewRefUpdate {
-  readonly update: (props: PlayerProps) => Promise<void>;
-}
-
-/**
- * @hidden
- */
-export type LibVlcPlayerViewNativeRef = LibVlcPlayerViewRef & LibVlcPlayerViewRefUpdate;
-
-/**
- * @hidden
- */
-export type LibVlcPlayerViewNativeProps = ViewProps &
-  Partial<PlayerProps> & {
-    ref?: Ref<LibVlcPlayerViewNativeRef>;
-    onBuffering?: (event: NativeEvent<Buffering>) => void;
-    onPlaying?: () => void;
-    onPaused?: () => void;
-    onStopped?: () => void;
-    onEncounteredError?: (event: NativeEvent<Error>) => void;
-    onTimeChanged?: (event: NativeEvent<Time>) => void;
-    onPositionChanged?: (event: NativeEvent<Position>) => void;
-    onSeekableChanged?: (event: NativeEvent<Seekable>) => void;
-    onPausableChanged?: (event: NativeEvent<Pausable>) => void;
-    onLengthChanged?: (event: NativeEvent<Length>) => void;
-    onESAdded?: (event: NativeEvent<MediaTracks>) => void;
-    onESDeleted?: (event: NativeEvent<MediaTracks>) => void;
-    onESSelected?: (event: NativeEvent<MediaTracks>) => void;
-    onSnapshotTaken?: (event: NativeEvent<Snapshot>) => void;
-    onRecordChanged?: (event: NativeEvent<Recording>) => void;
-    onMetaChanged?: (event: NativeEvent<Metadata>) => void;
-    onDialogDisplay?: (event: NativeEvent<Dialog>) => void;
-    onDialogProgress?: (event: NativeEvent<Progress>) => void;
-    onDialogCanceled?: () => void;
-    onForeground?: () => void;
-    onBackground?: () => void;
-    onPictureInPictureStart?: () => void;
     onPictureInPictureStop?: () => void;
   };

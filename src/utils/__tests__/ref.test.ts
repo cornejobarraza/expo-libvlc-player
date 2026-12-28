@@ -2,11 +2,8 @@ import { renderHook } from "@testing-library/react-native";
 import { createRef } from "react";
 import { Image } from "react-native";
 
-import {
-  type LibVlcPlayerViewNativeRef,
-  type LibVlcPlayerViewProps,
-  type LibVlcPlayerViewRef,
-} from "../../LibVlcPlayerView.types";
+import { type LibVlcPlayerNativeViewRef } from "../../LibVlcPlayerNativeView.types";
+import { type LibVlcPlayerViewProps, type LibVlcPlayerViewRef } from "../../LibVlcPlayerView.types";
 import { convertPlayerProps, PLAYER_PROP_KEYS } from "../props";
 import { usePlayerRef } from "../ref";
 import { parseNativeProps } from "../sources";
@@ -17,7 +14,7 @@ const VIDEO_URL = "https://example.com/video.mp4";
 
 const UNSET_PLAYER_PROPS = Object.fromEntries(PLAYER_PROP_KEYS.map((key) => [key, undefined]));
 
-function createNativeRef(): LibVlcPlayerViewNativeRef {
+function createNativeRef(): LibVlcPlayerNativeViewRef {
   return {
     play: jest.fn(),
     pause: jest.fn(),

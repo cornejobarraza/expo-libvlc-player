@@ -1,15 +1,12 @@
 import { useLayoutEffect, useImperativeHandle, useRef, type Ref } from "react";
 
-import {
-  type LibVlcPlayerViewNativeRef,
-  type LibVlcPlayerViewRef,
-  type PlayerProps,
-} from "../LibVlcPlayerView.types";
+import { type LibVlcPlayerNativeViewRef } from "../LibVlcPlayerNativeView.types";
+import { type LibVlcPlayerViewRef, type PlayerProps } from "../LibVlcPlayerView.types";
 
 type PlayerRef = Ref<LibVlcPlayerViewRef> | undefined;
 
 export function usePlayerRef(ref: PlayerRef, props: PlayerProps) {
-  const nativeRef = useRef<LibVlcPlayerViewNativeRef>(null);
+  const nativeRef = useRef<LibVlcPlayerNativeViewRef>(null);
 
   useImperativeHandle(
     ref,

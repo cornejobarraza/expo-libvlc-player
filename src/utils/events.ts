@@ -1,4 +1,4 @@
-import { type NativeEvent } from "../LibVlcPlayerView.types";
+import { type NativeEvent } from "../LibVlcPlayerNativeView.types";
 
 export function forwardNativeEvent<T>(listener?: (event: T) => void) {
   return (event: NativeEvent<T>) => {
