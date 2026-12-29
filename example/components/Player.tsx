@@ -41,6 +41,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
   const [backgrounded, setBackgrounded] = useState<boolean>(false);
   const [parsing, setParsing] = useBoolean(true);
   const [time, setTime] = useState<number>(PLAYER_DEFAULT_TIME);
+  const [started, setStarted] = useState<boolean>(false);
   const [volume, setVolume] = useState<number>(PLAYER_MAX_VOLUME);
   const [video, setVideo] = useState<VideoTrack | null>(null);
   const [metadata, setMetadata] = useState<Metadata | null>(null);
@@ -90,10 +91,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
   ];
 
   const posterSource = typeof poster === "string" ? { uri: poster } : poster;
-  const hasVideo = video != null && video.width > 0 && video.height > 0;
-  const hasBackgroundPause = !playing && backgrounded;
-  const hasDefaultTime = time === PLAYER_DEFAULT_TIME;
-  const showPoster = !hasVideo || hasBackgroundPause || hasDefaultTime;
+  const showPoster = !started || video === null || (!playing && backgrounded);
 
   const controlsVisible = !fullscreen || controls.visible;
   const controlsAnimation = fullscreen && (controls.visible ? animations.enter : animations.exit);
@@ -151,6 +149,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           onStopped={() => {
             setPlaying(false);
             setTime(PLAYER_DEFAULT_TIME);
+            setStarted(false);
           }}
           onEncounteredError={({ message }) => {
             Alert.alert("Error", message);
@@ -159,6 +158,7 @@ export const Player = ({ source, poster, fullscreen }: PlayerProps) => {
           }}
           onTimeChanged={({ value }) => {
             setTime(value);
+            setStarted(true);
           }}
           onESSelected={({ video }) => {
             const videoTrack = video.find((track) => track.selected);
