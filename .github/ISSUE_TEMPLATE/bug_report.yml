@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a bug in the package
+labels: [bug]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: What happens and what you expected to happen. If it worked in a previous version, mention which one.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: To reproduce
+      description: Steps to reproduce the bug, with a minimal code example that includes all props and `options`, or a link to a modified [example app](https://github.com/cornejobarraza/expo-libvlc-player/tree/master/example). For install or build bugs, include your app config instead.
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Public source
+      description: A URL that isn't private, expiring, or region-locked. If you can't share one, describe the protocol and codecs. Enter "N/A" if the bug doesn't involve playback.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Platform
+      description: Device and OS version, and whether it's a real device or a simulator.
+    validations:
+      required: true
+  - type: input
+    id: package-version
+    attributes:
+      label: Package version
+      description: The installed version of `expo-libvlc-player`.
+    validations:
+      required: true
+  - type: input
+    id: sdk-version
+    attributes:
+      label: Expo SDK version
+      description: The version of the `expo` package in your project.
+    validations:
+      required: true
+  - type: dropdown
+    id: vlc
+    attributes:
+      label: Does it also happen in the official VLC app?
+      description: Play the same source in VLC on the same device, if possible.
+      options:
+        - Not sure
+        - "Yes"
+        - "No"
+      default: 0
